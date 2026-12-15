@@ -1,0 +1,1783 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>Sakushal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: an operations console. A sticky ink bar on top; phone-first single column for the bus teacher,
+   two-column work areas for reception, a tile grid plus side feed for the admin. */
+:root{
+  --bg:#f2f5f3;--card:#ffffff;--sunk:#e7ede9;--hover:#f6f9f7;--ink:#152321;--muted:#5a6a66;--line:#d9e1dd;--field-line:#c2ccc8;
+  --bar:#0f3b3a;--on-bar:#ffffff;--bar-muted:#b4cbc7;--brand:#0f3b3a;--brand-hover:#185552;--on-solid:#ffffff;
+  --bus:#f2b200;--bus-hover:#dca100;--on-bus:#1d1a0e;--bus-soft:#fff4cc;--bus-line:#ecd385;
+  --green:#13794f;--green-soft:#e1f3e9;--green-line:#a7d9bf;--green-text:#0b5a3a;
+  --red:#c4302b;--red-soft:#fbe7e5;--red-line:#f0b3ae;--red-text:#8c1f1a;
+  --amber:#a85406;--amber-soft:#fdf1d6;--amber-line:#efd59a;--amber-text:#723e05;
+  --blue:#2453c2;--blue-soft:#e5ecfb;--blue-line:#c3d2f5;--blue-text:#1c3d8f;
+  --idle:#b6c1bd;--glass:rgba(255,255,255,.95);--scrim:rgba(8,24,23,.5);
+  --shadow:0 1px 2px rgba(15,40,38,.06),0 1px 3px rgba(15,40,38,.08);--shadow-lg:0 18px 48px rgba(8,24,23,.25);
+  --font-display:"Baloo 2","Mukta",system-ui,sans-serif;
+  --font-body:"Mukta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1413;--card:#151f1e;--sunk:#1b2726;--hover:#1c2928;--ink:#e3ece9;--muted:#95a6a2;--line:#263533;--field-line:#364744;
+  --bar:#0a2221;--on-bar:#f1f6f5;--bar-muted:#8fb0ab;--brand:#2b7c75;--brand-hover:#33918a;--on-solid:#0d1413;
+  --bus:#f2b200;--bus-hover:#ffc527;--on-bus:#1d1a0e;--bus-soft:#372d0c;--bus-line:#665317;
+  --green:#45c08a;--green-soft:#12332a;--green-line:#245f49;--green-text:#97e2bf;
+  --red:#f06d65;--red-soft:#3a1716;--red-line:#6c2c28;--red-text:#ffb5af;
+  --amber:#f0a440;--amber-soft:#372710;--amber-line:#694a18;--amber-text:#f8d092;
+  --blue:#7ea4ff;--blue-soft:#172347;--blue-line:#30467f;--blue-text:#bccdff;
+  --idle:#4a5b58;--glass:rgba(21,31,30,.95);--scrim:rgba(0,0,0,.6);
+  --shadow:0 1px 2px rgba(0,0,0,.3);--shadow-lg:0 18px 48px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1413;--card:#151f1e;--sunk:#1b2726;--hover:#1c2928;--ink:#e3ece9;--muted:#95a6a2;--line:#263533;--field-line:#364744;
+  --bar:#0a2221;--on-bar:#f1f6f5;--bar-muted:#8fb0ab;--brand:#2b7c75;--brand-hover:#33918a;--on-solid:#0d1413;
+  --bus:#f2b200;--bus-hover:#ffc527;--on-bus:#1d1a0e;--bus-soft:#372d0c;--bus-line:#665317;
+  --green:#45c08a;--green-soft:#12332a;--green-line:#245f49;--green-text:#97e2bf;
+  --red:#f06d65;--red-soft:#3a1716;--red-line:#6c2c28;--red-text:#ffb5af;
+  --amber:#f0a440;--amber-soft:#372710;--amber-line:#694a18;--amber-text:#f8d092;
+  --blue:#7ea4ff;--blue-soft:#172347;--blue-line:#30467f;--blue-text:#bccdff;
+  --idle:#4a5b58;--glass:rgba(21,31,30,.95);--scrim:rgba(0,0,0,.6);
+  --shadow:0 1px 2px rgba(0,0,0,.3);--shadow-lg:0 18px 48px rgba(0,0,0,.5);color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:var(--font-body);background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bar)}
+h1,h2,h3{margin:0 0 6px;line-height:1.2;font-family:var(--font-display);font-weight:700;text-wrap:balance}
+h1{font-size:30px}h2{font-size:21px}h3{font-size:17px}
+p{margin:0 0 8px}
+button:focus-visible,a:focus-visible,.tile:focus-visible{outline:3px solid var(--bus);outline-offset:2px}
+
+/* ---- top bar ---- */
+.topbar{background:var(--bar);color:var(--on-bar);display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:sticky;top:env(safe-area-inset-top,0px);z-index:20;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand b{display:flex;align-items:baseline;gap:8px;font-family:var(--font-display);font-size:21px;font-weight:800;letter-spacing:.01em;line-height:1.1}
+.brand b span{font-size:14px;font-weight:600;color:var(--bus)}
+.brand small{display:block;color:var(--bar-muted);font-size:12.5px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--bus);display:grid;place-items:center;flex:none}
+.logo svg{width:28px;height:28px}
+.logo .lb{fill:none;stroke:var(--bar);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.logo .lf{fill:var(--bar)}
+.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px}
+.date{color:var(--bar-muted)}
+.rolechip{background:rgba(242,178,0,.16);color:var(--bus);padding:3px 11px;border-radius:999px;font-weight:600}
+
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap.narrow{max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;min-width:0}
+
+/* ---- buttons ---- */
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{background:var(--hover)}
+.btn-primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn-primary:hover{background:var(--brand-hover)}
+.btn-yellow{background:var(--bus);border-color:var(--bus);color:var(--on-bus)}
+.btn-yellow:hover{background:var(--bus-hover)}
+.btn-red{background:var(--red);border-color:var(--red);color:var(--on-solid)}
+.btn-red:hover{filter:brightness(.92)}
+.btn-ghost{background:transparent}
+.btn-ghost-light{background:transparent;color:var(--on-bar);border-color:rgba(255,255,255,.3)}
+.btn-ghost-light:hover{background:rgba(255,255,255,.1)}
+.btn.full{width:100%;margin-top:12px;padding:11px}
+.btn.sm{padding:4px 10px;font-size:13.5px}
+
+.tabs{display:flex;gap:6px;background:var(--sunk);padding:4px;border-radius:12px;margin-bottom:14px;overflow-x:auto}
+.tabs button{flex:1;font:inherit;font-weight:600;border:0;background:transparent;padding:8px 12px;border-radius:9px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.subtabs{display:flex;gap:8px;flex-wrap:wrap}
+.subtabs button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);padding:6px 13px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.subtabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ---- status chips and notes ---- */
+.pill{display:inline-block;min-width:20px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:700;text-align:center;background:var(--red);color:var(--on-solid)}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--sunk);color:var(--muted);margin:2px 4px 0 0;white-space:nowrap}
+.chip.green{background:var(--green-soft);color:var(--green-text)}
+.chip.red{background:var(--red-soft);color:var(--red-text)}
+.chip.amber{background:var(--amber-soft);color:var(--amber-text)}
+.chip.blue{background:var(--blue-soft);color:var(--blue-text)}
+.note{padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:14.5px;border:1px solid transparent}
+.note.blue{background:var(--blue-soft);color:var(--blue-text);border-color:var(--blue-line)}
+.note.amber{background:var(--amber-soft);color:var(--amber-text);border-color:var(--amber-line)}
+.note.green{background:var(--green-soft);color:var(--green-text);border-color:var(--green-line)}
+.note.red{background:var(--red-soft);color:var(--red-text);border-color:var(--red-line)}
+
+/* ---- bus teacher ---- */
+.bushead{display:flex;gap:14px;align-items:flex-start}
+.bushead>div:last-child{flex:1;min-width:0}
+.busno{background:var(--bus);color:var(--on-bus);font-family:var(--font-display);font-weight:800;font-size:28px;min-width:64px;height:64px;border-radius:14px;display:grid;place-items:center;flex:none;border:2px solid var(--on-bus);box-shadow:inset 0 0 0 3px var(--bus)}
+.bushead p{margin:0;color:var(--muted);font-size:13.5px}
+.counter{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.counter.good{border-color:var(--green-line);background:var(--green-soft)}
+.big{font-family:var(--font-display);font-size:42px;font-weight:800;line-height:1}
+.of{font-size:20px;color:var(--muted);font-weight:700;margin-left:4px}
+.lbl{color:var(--muted);font-size:13.5px;margin-top:4px}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap}
+.arrive{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stophead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:12px 4px 6px}
+.trsplit{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stime{text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px}
+.stopbtn{text-transform:none;letter-spacing:0;font-size:13px;padding:3px 10px}
+.sec{font-size:16px;margin:22px 4px 8px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:0;border-bottom:1px solid var(--line);padding:10px 14px;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--hover)}
+.row.on,.row.on:hover{background:var(--green-soft)}
+.row.off,.row.off:hover{background:var(--red-soft)}
+.row.sel{background:var(--bus-soft)}
+.row.locked{opacity:.8}
+.row.locked b{color:var(--muted)}
+.rowbtn{flex:1;display:flex;align-items:center;gap:12px;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rowbtn:focus-visible{outline:3px solid var(--bus);outline-offset:4px;border-radius:6px}
+.who .par{display:block;color:var(--ink);font-size:13px}
+.callbtn{flex:none;width:40px;height:38px;border-radius:9px;border:1px solid var(--line);display:inline-grid;place-items:center;text-decoration:none;background:var(--card);font-size:16px;vertical-align:middle}
+.callbtn:hover{border-color:var(--green);background:var(--green-soft)}
+.edet.par{color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.edet.par .callbtn{width:34px;height:30px;font-size:14px}
+.row.static{cursor:default}
+.row.static:hover{background:var(--card)}
+.pa{display:flex;gap:6px;flex:none}
+.pbtn{width:42px;height:38px;border-radius:9px;border:2px solid var(--field-line);background:var(--card);font:inherit;font-weight:800;font-size:17px;cursor:pointer;color:var(--muted)}
+.pbtn.p:hover{border-color:var(--green);color:var(--green)}
+.pbtn.a:hover{border-color:var(--red);color:var(--red)}
+.pbtn.p.act{background:var(--green);border-color:var(--green);color:var(--on-solid)}
+.pbtn.a.act{background:var(--red);border-color:var(--red);color:var(--on-solid)}
+.tick{width:28px;height:28px;border-radius:8px;border:2px solid var(--field-line);display:grid;place-items:center;font-weight:800;flex:none;color:var(--on-solid);font-size:15px}
+.row.on .tick{background:var(--green);border-color:var(--green)}
+.tick.grey{border-style:dashed;color:var(--muted)}
+.tick.num{color:var(--muted);font-size:13px}
+.who{flex:1;min-width:0}
+.who b{display:block;font-weight:600}
+.who small{color:var(--muted);font-size:13px}
+.meta{font-size:12.5px;color:var(--green);font-weight:600;text-align:right}
+.actionbar{position:sticky;bottom:0;margin:18px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--glass);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;backdrop-filter:blur(6px);flex-wrap:wrap;z-index:5}
+.actionbar .sum{font-size:14.5px;color:var(--muted)}
+.alertcard{border-color:var(--red-line);background:var(--red-soft)}
+.alertcard h3{color:var(--red-text)}
+.alertcard.soft{border-color:var(--amber-line);background:var(--amber-soft)}
+.alertcard.soft h3{color:var(--amber-text)}
+.alertcard.soft .early{border-top-color:var(--amber-line)}
+.alertcard.soft .etime,.alertcard.soft .edet{color:var(--amber-text)}
+.early .chip{margin:0 0 2px}
+.early{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--red-line)}
+.etime{font-weight:800;color:var(--red-text);min-width:76px}
+.edet{font-size:13.5px;color:var(--red-text);margin-top:2px}
+
+/* ---- admin ---- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.stat .n{font-family:var(--font-display);font-size:30px;font-weight:800;line-height:1.1}
+.stat .l{color:var(--muted);font-size:13px;margin-top:4px}
+.stat.red .n{color:var(--red)}.stat.amber .n{color:var(--amber)}.stat.green .n{color:var(--green)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tile{text-align:left;font:inherit;color:inherit;border:1px solid var(--line);border-left:5px solid var(--idle);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;box-shadow:var(--shadow);min-width:0}
+.tile:hover{background:var(--hover)}
+.tile.green{border-left-color:var(--green)}.tile.red{border-left-color:var(--red);background:var(--red-soft)}.tile.amber{border-left-color:var(--bus)}.tile.blue{border-left-color:var(--blue)}
+.tno{font-family:var(--font-display);font-size:21px;font-weight:800;line-height:1.2}
+.troute{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdrv{font-size:13px;color:var(--ink);margin-top:1px}
+.contact{display:flex;align-items:center;gap:8px;min-width:0}
+.contact>span{flex:1;min-width:0;font-size:13.5px;line-height:1.3}
+.contact small{color:var(--muted);font-size:12.5px}
+.contacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 16px;margin-top:8px}
+.tcon{margin-top:6px}.tcon .contact>span{font-size:12.5px}.tcon b{font-weight:600}
+.tcon.sub b,.tcon.sub .contact>span{color:var(--amber)}
+.tcon .callbtn{width:32px;height:30px;font-size:13px}
+.lockcard{border-color:var(--blue-line);background:var(--blue-soft)}
+.lockcard h3{color:var(--blue-text)}
+.who .edet b{display:inline;font-weight:700}
+.sysbox{margin-top:4px;padding:9px 12px;border:1px dashed var(--field-line);border-radius:10px;background:var(--sunk);color:var(--ink);font-weight:500;min-height:42px;display:flex;align-items:center}
+.sysstamp small{color:var(--muted);font-weight:400;font-size:12px}
+.datef{position:relative;display:flex;align-items:stretch;gap:6px;margin-top:4px}
+.datef .datet{margin-top:0;flex:1;min-width:0;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.datef .datet.bad{border-color:var(--red);outline-color:var(--red)}
+.calbtn{position:relative;flex:none;width:44px;border:1px solid var(--field-line);border-radius:10px;display:grid;place-items:center;background:var(--card);cursor:pointer;overflow:hidden}
+.calbtn input[type=date]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.calbtn input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.missrow{background:var(--card)}
+.missbus+.missbus{border-top:1px solid var(--red-line);margin-top:6px}
+.tmiss{font-size:12.5px;color:var(--red);font-weight:600;margin-top:2px}
+.pnow{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);font-size:16px}
+.pnow.green{background:var(--green-soft);border-color:var(--green-line);color:var(--green-text)}
+.pnow.blue{background:var(--blue-soft);border-color:var(--blue-line);color:var(--blue-text)}
+.pnow.amber{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber-text)}
+.pnow.red{background:var(--red-soft);border-color:var(--red-line);color:var(--red-text)}
+.busno.sm{min-width:48px;height:48px;font-size:20px}
+.ptimeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.pstep{display:flex;gap:12px;padding:8px 0;position:relative}
+.pstep:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-8px;width:2px;background:var(--line)}
+.pdot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);border:2px solid var(--line);font-size:14px;z-index:1}
+.pstep.done .pdot{background:var(--green);border-color:var(--green);color:var(--on-solid);font-weight:800}
+.pstep.warn .pdot{background:var(--amber-soft);border-color:var(--amber);color:var(--amber-text)}
+.pstep.bad .pdot{background:var(--red);border-color:var(--red);color:var(--on-solid)}
+.pkid{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);font-size:16px}
+.pkid.green{background:var(--green-soft)}.pkid.blue{background:var(--blue-soft)}.pkid.amber{background:var(--amber-soft)}.pkid.red{background:var(--red-soft)}
+.demobar{flex-basis:100%;order:3;font-size:12.5px;color:var(--bar);background:var(--bus);border-radius:8px;padding:4px 10px;text-align:center}
+.callbtn.off{opacity:.55;cursor:not-allowed}
+.contact>.callbtn{flex:none}
+.dm-short{display:none}
+@media (max-width:600px){.dm-long{display:none}.dm-short{display:inline}.demobar{padding:2px 8px}}
+.trysteps ol{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}\n.depbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tsub{font-size:12.5px;color:var(--amber);font-weight:600}
+.tstat{font-weight:700;font-size:13.5px;margin-top:6px;color:var(--muted)}
+.tile.green .tstat{color:var(--green)}.tile.red .tstat{color:var(--red)}.tile.amber .tstat{color:var(--amber)}.tile.blue .tstat{color:var(--blue)}
+.tnums{font-size:12.5px;color:var(--muted)}
+.dashgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.feed div{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.feed div:last-child{border-bottom:0}
+.feed time{color:var(--muted);font-weight:700;margin-right:6px;font-size:12.5px}
+.feed .k-early{color:var(--red-text)}.feed .k-alert{color:var(--red);font-weight:600}
+.tablewrap{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{position:sticky;top:0;background:var(--sunk);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);z-index:1;white-space:nowrap}
+.tbl tfoot td{font-weight:700;background:var(--sunk)}
+.tbl .num{text-align:right}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--hover)}
+.bar{display:flex;align-items:center;gap:10px;font-size:13.5px;margin:8px 0}
+.bar .bl{width:190px;flex:none}
+.bar .bt{flex:1;background:var(--sunk);border-radius:6px;height:12px;overflow:hidden}
+.bar .bt i{display:block;height:100%;background:var(--bus)}
+.bar .bn{width:32px;text-align:right;font-weight:700}
+
+/* ---- forms ---- */
+label{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin-top:10px}
+.input,select,input,textarea{width:100%;font:inherit;padding:9px 12px;border:1px solid var(--field-line);border-radius:10px;margin-top:4px;background:var(--card);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--bus);outline-offset:0;border-color:var(--bus)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.filters{display:grid;grid-template-columns:280px 1fr;gap:10px}
+.filters select,.filters input{margin-top:0}
+.stu{background:var(--sunk);border-radius:10px;padding:12px;margin:8px 0 4px}
+.stu b{font-size:16.5px}
+.stu .sm{font-size:13.5px;color:var(--muted)}
+.muted{color:var(--muted)}
+.hint{color:var(--muted);font-size:13.5px;margin:6px 4px 8px}
+.center{text-align:center}
+.tred{color:var(--red)}.tgreen{color:var(--green)}
+.results{margin-top:10px;max-height:460px;overflow:auto}
+.results .list{border-radius:10px}
+.callbox{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
+.callbox b{font-size:18px;user-select:all}
+
+/* ---- login ---- */
+.hero{text-align:center;padding:26px 0 20px}
+.hero .tag{font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--brand);margin-bottom:6px}
+.hero p{color:var(--muted)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.rolecard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.rolecard p{color:var(--muted);font-size:14.5px}
+.rolecard .btn{margin-top:auto}
+.ri{font-size:30px}
+.tip{margin-top:18px;background:var(--bus-soft);border:1px solid var(--bus-line);padding:12px 16px;border-radius:12px;font-size:14.5px}
+.demo .btn{margin:4px 6px 4px 0}
+
+/* ---- toasts and dialogs ---- */
+#toasts{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:60;max-width:min(380px,calc(100vw - 32px))}
+.toast{background:var(--bar);color:var(--on-bar);padding:12px 14px;border-radius:12px;box-shadow:var(--shadow-lg);font-size:14.5px;animation:tin .25s ease-out;transition:opacity .35s,transform .35s}
+.toast.ok{background:var(--green);color:var(--on-solid)}.toast.alert,.toast.err{background:var(--red);color:var(--on-solid)}.toast.warn{background:var(--amber);color:var(--on-solid)}
+.toast.out{opacity:0;transform:translateY(8px)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none;transition:none}}
+.mback{position:fixed;inset:0;background:var(--scrim);display:grid;place-items:center;padding:16px;z-index:50}
+.mbox{background:var(--card);color:var(--ink);border-radius:16px;max-width:480px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:var(--shadow-lg)}
+.mbox.wide{max-width:940px}
+.mbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.mlist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin-top:8px}
+.mlist div{padding:7px 0;border-bottom:1px dashed var(--line)}
+.mlist div:last-child{border-bottom:0}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+
+@media (max-width:900px){.dashgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:1fr}}
+@media (max-width:600px){.big{font-size:34px}.topright .date{display:none}.two{grid-template-columns:1fr}.busno{min-width:52px;height:52px;font-size:23px}.bar .bl{width:120px}.brand b span{display:none}}
+</style>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<div id="modal"></div>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $=(s,el=document)=>el.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+function t12(v){if(!v)return'';let[h,m]=v.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad(m)+' '+ap}
+function fmtDate(k){const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+const busLabel=b=>b?'Bus '+pad(b):'Own vehicle';
+const STREAMS=['Science','Arts','Commerce'],MEDIUMS=['English','Hindi'],SECTIONS='ABCDE'.split('');
+const clsLabel=s=>s.cls>=11&&s.stream?`${s.cls} ${s.stream} (${s.medium})`:s.cls+'-'+s.sec;
+function clsQuery(q){ // "5-B", "5b", "12 science", "11 arts hindi", "12 com eng"
+  q=q.trim().toLowerCase().replace(/\s+/g,' ');
+  let m=q.replace(/\s/g,'').match(/^(\d{1,2})-?([a-e])$/);
+  if(m){const c=Number(m[1]);if(c>=1&&c<=10)return s=>s.cls===c&&String(s.sec||'').toLowerCase()===m[2]}
+  m=q.match(/^(11|12)\s*-?\s*(sci\w*|art\w*|com\w*)?\s*-?\s*\(?(hin\w*|eng\w*)?\)?$/);
+  if(m&&(m[2]||m[3]))return s=>s.cls===Number(m[1])&&!!s.stream&&(!m[2]||s.stream.toLowerCase().startsWith(m[2].slice(0,3)))&&(!m[3]||s.medium.toLowerCase().startsWith(m[3].slice(0,3)));
+  return null;
+}
+const callNum=(ph,who)=>ph?`<span class="callbtn off" title="Calling is turned off in the demo" onclick="event.stopPropagation();toast('Calling is turned off in this demo. In the real app this calls ${esc(who||'the person')}.','warn')">📞</span>`:'';
+const contact=(label,name,ph)=>`<span class="contact"><span>${label}: <b>${esc(name)}</b>${ph?`<br><small>${esc(ph)}</small>`:'<br><small>No number</small>'}</span>${callNum(ph,name)}</span>`;
+function todayTeacher(b,sm){return sm&&sm.amSub&&sm.amSub.sub?{name:sm.amSub.by,phone:sm.amSub.phone||'',sub:true}:{name:b.teacher,phone:b.teacherPhone,sub:false}}
+const parentLine=s=>`Parent: ${esc(s.parent||'—')}${s.phone?' · '+esc(s.phone):''}`;
+const callBtn=s=>s.phone?callNum(s.phone,s.parent||'the parent'):'';
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const LOGO_SVG='<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="lb" x="6" y="4.5" width="20" height="20.5" rx="4"/><rect class="lb" x="9.5" y="8" width="13" height="8" rx="1.6"/><path class="lb" d="M12.6 12.2l2.3 2.3 4.4-4.5"/><circle class="lf" cx="11" cy="20.4" r="1.4"/><circle class="lf" cx="21" cy="20.4" r="1.4"/><path class="lb" d="M10.5 25v2.5M21.5 25v2.5"/></svg>';
+
+/* ================= demo data (same every time) ================= */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=mulberry32(20261024);
+const pick=a=>a[Math.floor(R()*a.length)];
+const BOYS=['Aarav','Vivaan','Aditya','Arjun','Kabir','Ishaan','Rohan','Yash','Kunal','Harsh','Dev','Lakshya','Pranav','Tanmay','Nikhil','Rahul','Ansh','Ayush','Kartik','Manav','Om','Parth','Ritik','Sahil','Shaurya','Tushar','Utkarsh','Vansh','Yuvraj','Hardik','Mohit','Naman','Gaurav','Dhruv','Aryan','Krish','Mayank','Piyush','Sumit','Anuj'];
+const GIRLS=['Aadhya','Ananya','Diya','Ishita','Kavya','Khushi','Meera','Nandini','Pari','Riya','Saanvi','Sakshi','Simran','Tanvi','Vaishnavi','Anushka','Bhavya','Charvi','Divya','Garima','Himani','Jiya','Kritika','Lavanya','Mahi','Muskan','Neha','Palak','Prachi','Radhika','Shreya','Sneha','Tanya','Vanshika','Yashika','Aarohi','Kanika','Mansi','Pooja','Srishti'];
+const SUR=['Sharma','Verma','Saini','Jangid','Meena','Choudhary','Yadav','Singh','Agarwal','Jain','Kumawat','Swami','Shekhawat','Rathore','Gupta','Soni','Prajapat','Bansal','Khandelwal','Poonia','Jakhar','Kaswan','Mittal','Goyal','Mahla','Dhaka'];
+const TOWNS=['Pilani','Chirawa','Surajgarh','Loharu','Jhunjhunu','Buhana','Singhana','Khetri','Bagar','Kajra','Sultana','Mandawa','Nawalgarh','Udaipurwati','Bissau'];
+const STOP_SUFFIX=['Bus Stand','Main Market','Gandhi Chowk','Railway Station','Hospital Road','Shiv Mandir','Bypass Road','Govt. School','Water Tank','Panchayat Bhawan'];
+const BUSES=[],STUDENTS=[],BY_BUS={},BY_ID={};
+(function gen(){
+  let adm=10001;
+  for(let b=1;b<=30;b++){
+    const town=TOWNS[(b-1)%TOWNS.length];
+    const part=b>TOWNS.length?2:1;
+    const suff=STOP_SUFFIX.slice();
+    for(let i=suff.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[suff[i],suff[j]]=[suff[j],suff[i]]}
+    const nStops=5+Math.floor(R()*4);
+    const stops=suff.slice(0,nStops).map(x=>town+' '+x);
+    const fem=R()<.6;
+    const teacher=(fem?'Mrs. '+pick(GIRLS):'Mr. '+pick(BOYS))+' '+pick(SUR);
+    const driver=pick(BOYS)+' '+pick(SUR);
+    BUSES.push({no:b,route:town+' – Route '+part,stops,teacher,driver});
+    const n=30+Math.floor(R()*8),list=[];
+    for(let i=0;i<n;i++){
+      const g=R()<.5;
+      list.push({id:'S'+adm,adm:String(adm),name:(g?pick(GIRLS):pick(BOYS))+' '+pick(SUR),
+        cls:1+Math.floor(R()*12),sec:'ABCDE'[Math.floor(R()*5)],bus:b,stop:Math.floor(R()*nStops),
+        phone:'9'+String(Math.floor(R()*1e9)).padStart(9,'0')});
+      adm++;
+    }
+    list.forEach(s=>{const a=Number(s.adm);
+      if(s.cls>=11){s.stream=STREAMS[a%3];s.medium=MEDIUMS[Math.floor(a/3)%2];s.sec=''}
+      s.parent='Mr. '+BOYS[(a*7+3)%BOYS.length]+' '+s.name.split(' ').pop();s.phone='90001'+String(a).slice(-5)});
+    list.sort((a,c)=>a.stop-c.stop||a.name.localeCompare(c.name));
+    BY_BUS[b]=list;list.forEach(s=>{STUDENTS.push(s);BY_ID[s.id]=s});
+  }
+})();
+BUSES.forEach(b=>{b.teacherPhone='90002000'+pad(b.no);b.driverPhone='90003000'+pad(b.no)});
+STUDENTS.forEach(s=>{const a=Number(s.adm);if(a%20!==0)return;const sib=BY_ID['S'+(a-7)];if(!sib)return;
+  s.phone=sib.phone;s.parent=sib.parent;s.name=s.name.split(' ')[0]+' '+sib.name.split(' ').pop()});
+const ALL_BASE=STUDENTS.slice(),ALL=[];
+ALL_BASE.forEach(s=>{s.bus0=s.bus;s.stop0=s.stop});
+BUSES.forEach(b=>{const n=BY_BUS[b.no].length;b.cap=[2,9,16].includes(b.no)?n:40});
+const toMin=v=>{const[h,m]=v.split(':').map(Number);return h*60+m};
+(function schedules(){ // scheduled time at every stop (demo)
+  const R2=mulberry32(777);
+  BUSES.forEach(b=>{const gap=5+Math.floor(R2()*4),travel=10+Math.floor(R2()*8),n=b.stops.length;
+    const start=7*60+40-((n-1)*gap+travel)-Math.floor(R2()*10);
+    b.sched=b.stops.map((_,i)=>hm(start+i*gap));b.schedArrive=hm(start+(n-1)*gap+travel)});
+})();
+const SUBS=['Mr. Suresh Kumar','Mrs. Neha Saini','Mr. Vikas Jangid','Mrs. Pooja Verma'];
+
+/* ================= storage + live sync ================= */
+const KEY='sakushal.exhibition.v1';const FIRST_VISIT=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return true}})();
+let memStore=null,lastRaw=null;
+/* finished days are archived in IndexedDB (room for years of data); today and the settings stay in localStorage */
+const ARCH={};let idb=null,archReady=false,saveWarned=false;
+function idbOpen(){return new Promise((res,rej)=>{try{const q=indexedDB.open('sakushal-exhibition',1);q.onupgradeneeded=()=>q.result.createObjectStore('days');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
+async function archInit(){
+  try{
+    idb=await idbOpen();
+    const [keys,vals]=await new Promise((res,rej)=>{const t=idb.transaction('days','readonly'),st=t.objectStore('days'),a=st.getAllKeys(),b=st.getAll();t.oncomplete=()=>res([a.result,b.result]);t.onerror=()=>rej(t.error)});
+    keys.forEach((k,i)=>ARCH[k]=vals[i]);archReady=true;
+    store=load();rebuild();archiveOld();render();
+  }catch(e){idb=null;archReady=false}
+}
+function archiveOld(){
+  if(!idb)return;const t=dKey(),todo=Object.keys(store.days).filter(k=>k<t&&!ARCH[k]);if(!todo.length)return;
+  try{const tx=idb.transaction('days','readwrite'),st=tx.objectStore('days');todo.forEach(k=>st.put(store.days[k],k));
+    tx.oncomplete=()=>{todo.forEach(k=>ARCH[k]=store.days[k]);persist()}}catch(e){}
+}
+function archClear(){for(const k in ARCH)delete ARCH[k];if(idb)try{idb.transaction('days','readwrite').objectStore('days').clear()}catch(e){}}
+const blank=()=>({settings:{schoolName:'Rakesh Academy Sr. Sec. School, Pilani',receptionPhone:'',seasonMode:'auto',winterFrom:'11-01',winterTo:'02-28',grace:5,testMode:true,
+  summer:{start:'07:45',amBy:'07:55',depOpen:'13:45',dismiss:'14:00',pmBy:'14:30'},winter:{start:'08:45',amBy:'08:55',depOpen:'14:45',dismiss:'15:00',pmBy:'15:30'}},tt:{},tchanges:[],newStudents:[],days:{}});
+const emptyDay=()=>({am:{},amSub:{},pm:{},pmSub:{},early:{},nobus:{},change:{},log:[],stopT:{},arrive:{},dropT:{},depEarly:{}});
+function fix(s){const def=blank().settings,ss=s.settings||{};s.settings=Object.assign({},def,ss);s.settings.summer=Object.assign({},def.summer,ss.summer||{});s.settings.winter=Object.assign({},def.winter,ss.winter||{});s.tt=s.tt||{};s.tchanges=s.tchanges||[];s.newStudents=s.newStudents||[];if(s.settings.schoolName==='Birla School, Pilani')s.settings.schoolName=def.schoolName;return s}
+function load(){
+  try{const r=localStorage.getItem(KEY);lastRaw=r;if(r){const s=fix(JSON.parse(r));s.days=Object.assign({},ARCH,s.days||{});return s}if(memStore)return memStore;const b=blank();b.days=Object.assign({},ARCH);return b}
+  catch(e){return memStore||blank()}
+}
+let store=load();
+/* who rides which bus on a given date = original list + permanent transport changes up to that date */
+const NEW_CACHE={};
+function assignAt(k,skipId){
+  const a={};
+  ALL_BASE.forEach(s=>a[s.id]={bus:s.bus0,stop:s.stop0});
+  (store.newStudents||[]).forEach(n=>a[n.id]={bus:0,stop:0});
+  (store.tchanges||[]).filter(c=>c.from<=k&&c.id!==skipId).sort((x,y)=>x.from.localeCompare(y.from)||x.at.localeCompare(y.at)).forEach(c=>{
+    if(!a[c.sid])return;
+    a[c.sid]=c.type==='stop'?{bus:0,stop:0}:{bus:c.bus,stop:c.stop};
+  });
+  return a;
+}
+function rebuild(){
+  ALL.length=0;ALL_BASE.forEach(s=>ALL.push(s));
+  (store.newStudents||[]).forEach(n=>{const o=NEW_CACHE[n.id]||(NEW_CACHE[n.id]={});Object.assign(o,n,{isNew:true});ALL.push(o);BY_ID[o.id]=o});
+  const a=assignAt(dKey());
+  ALL.forEach(s=>{const x=a[s.id]||{bus:0,stop:0};s.bus=x.bus;s.stop=x.stop});
+  STUDENTS.length=0;BUSES.forEach(b=>BY_BUS[b.no]=[]);
+  ALL.forEach(s=>{if(s.bus){STUDENTS.push(s);BY_BUS[s.bus].push(s)}});
+  BUSES.forEach(b=>BY_BUS[b.no].sort((x,y)=>x.stop-y.stop||x.name.localeCompare(y.name)));
+}
+rebuild();
+function persist(){
+  memStore=store;
+  try{const out={...store,days:{}};for(const k in store.days)if(!ARCH[k])out.days[k]=store.days[k];
+    const r=JSON.stringify(out);localStorage.setItem(KEY,r);lastRaw=r;saveWarned=false}
+  catch(e){const pending=!!idb&&Object.keys(store.days).some(k=>k<dKey()&&!ARCH[k]);if(!pending&&!saveWarned){saveWarned=true;setTimeout(()=>toast('Could not save: the browser storage is full. Download a backup from Admin → Settings.','err'),0)}}
+  setTimeout(archiveOld,0);
+}
+function day(k){k=k||dKey();if(!store.days[k])store.days[k]=emptyDay();const d=store.days[k];d.stopT=d.stopT||{};d.arrive=d.arrive||{};d.dropT=d.dropT||{};d.depEarly=d.depEarly||{};return d}
+function mutate(fn){store=load();fn(day());persist()}
+function addLog(d,text,kind){d.log.unshift({t:nowHM(),text,kind:kind||'info'});if(d.log.length>300)d.log.length=300}
+
+let session=null;
+try{session=JSON.parse(sessionStorage.getItem('sakushalRole')||'null')}catch(e){}
+if(session&&(!session.by&&session.role!=='admin'||session.role==='teacher'&&!BUSES[session.bus-1]))session=null;
+function setSession(s){session=s;try{s?sessionStorage.setItem('sakushalRole',JSON.stringify(s)):sessionStorage.removeItem('sakushalRole')}catch(e){}}
+
+/* ================= seasons + timetables ================= */
+function seasonOf(k){const s=store.settings;if(s.seasonMode==='summer'||s.seasonMode==='winter')return s.seasonMode;
+  const md=(k||dKey()).slice(5),f=s.winterFrom,t=s.winterTo;return(f<=t?(md>=f&&md<=t):(md>=f||md<=t))?'winter':'summer'}
+const seasonName=k=>seasonOf(k)==='winter'?'Winter':'Summer';
+function S(k){return store.settings[seasonOf(k)]}
+function ttDefault(b,season){ // used until the school saves its own timetable for this bus
+  const shift=season==='winter'?60:0,n=b.stops.length;
+  const gap=n>1?toMin(b.sched[1])-toMin(b.sched[0]):6,travel=toMin(b.schedArrive)-toMin(b.sched[n-1]);
+  const leave=hm(toMin(store.settings[season].dismiss)+10);
+  return{am:b.sched.map(x=>hm(toMin(x)+shift)),arrive:hm(toMin(b.schedArrive)+shift),leave,pm:b.stops.map((_,i)=>hm(toMin(leave)+travel+(n-1-i)*gap))};
+}
+function fixDrops(no,o){const ord=dropOrder(no),t=ord.map(i=>o.pm[i]).sort();const pm=o.pm.slice();ord.forEach((i,n)=>pm[i]=t[n]);return{...o,pm}}
+function TT(no,k,season){season=season||seasonOf(k);const o=store.tt&&store.tt[no]&&store.tt[no][season];return o?fixDrops(no,o):ttDefault(BUSES[no-1],season)}
+function dropOrder(no){return BUSES[no-1].stops.map((_,i)=>i).reverse()} // last morning pickup = first evening drop
+
+/* ================= core logic ================= */
+function busRoster(busNo,d){ // who should travel home in this bus today
+  const out=[];
+  for(const s of STUDENTS){
+    const ch=d.change[s.id];
+    if(ch){if(ch.toBus===busNo)out.push({s,transfer:ch.toBus!==s.bus})}
+    else if(s.bus===busNo)out.push({s,transfer:false});
+  }
+  return out;
+}
+function amStatus(s,d){const r=d.am[s.id];if(r)return r.s==='P'?'present':'absent';if(d.amSub[s.bus])return'absent';return'pending'}
+const isP=(d,id)=>!!(d.am[id]&&d.am[id].s==='P');
+const rec=()=>({t:nowHM(),by:session.by});
+function pmCategory(s,d){
+  if(d.early[s.id])return'early';
+  if(d.nobus[s.id])return'nobus';
+  if(d.pm[s.id])return'boarded';
+  if(amStatus(s,d)==='absent')return'absentAM';
+  return'expected';
+}
+function busSummary(busNo,d){
+  const own=BY_BUS[busNo];
+  const roster=busRoster(busNo,d);
+  let expected=0,boarded=0,early=0,nobus=0,absent=0;
+  for(const{s}of roster){
+    const c=pmCategory(s,d);
+    if(c==='early')early++;else if(c==='nobus')nobus++;else if(c==='absentAM')absent++;
+    else{expected++;if(c==='boarded')boarded++}
+  }
+  const dt=(d.dropT||{})[busNo]||{},lastI=dropOrder(busNo).slice(-1)[0];
+  return{tripDone:!!dt[lastI],total:own.length,amPresent:own.filter(s=>isP(d,s.id)).length,amSub:d.amSub[busNo],pmSub:d.pmSub[busNo],
+    expected,boarded,missing:expected-boarded,early,nobus,absent,transfersIn:roster.filter(r=>r.transfer).length};
+}
+
+/* ================= UI shell ================= */
+function render(){
+  const y=window.scrollY;
+  renderTop();
+  const app=$('#app');
+  if(!session){app.innerHTML=viewLogin();updTch()}
+  else if(session.role==='teacher')app.innerHTML=viewTeacher();
+  else if(session.role==='reception')app.innerHTML=viewReception();
+  else if(session.role==='parent')app.innerHTML=viewParent();
+  else app.innerHTML=viewAdmin();
+  if(session&&session.role==='admin'&&aTab==='students')fillStu();
+  if(session&&session.role==='admin'&&aTab==='admissions')admSeat();
+  if(session&&session.role==='admin'&&aTab==='transport')trSeatInfo();
+  window.scrollTo(0,y);
+}
+function renderTop(){
+  let role='';
+  if(session)role=session.role==='teacher'?busLabel(session.bus)+' · '+session.by+(session.sub?' (Substitute)':''):session.role==='reception'?'Reception · '+session.by:session.role==='parent'?'Parent · '+session.by:'Admin';
+  $('#top').innerHTML=`<div class="demobar">🧪 Demo version<span class="dm-long"> · data stays on this device only · names and numbers are made up · reset anytime in Admin → Settings &amp; demo</span><span class="dm-short"> · data on this device only</span></div><div class="brand"><span class="logo">${LOGO_SVG}</span><div><b>Sakushal <span lang="hi">सकुशल</span></b><small>${esc(store.settings.schoolName)}</small></div></div>
+  <div class="topright"><span class="date">${fmtDate(dKey())}</span>${session?`<span class="rolechip">${esc(role)}</span><button class="btn btn-ghost-light sm" onclick="logout()">Switch role</button>`:''}</div>`;
+}
+function toast(html,kind){
+  const el=document.createElement('div');el.className='toast '+(kind||'');el.innerHTML=html;
+  $('#toasts').appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},kind==='alert'?9000:3500);
+}
+function openModal(html,wide){$('#modal').innerHTML=`<div class="mback" onclick="if(event.target===this)closeModal()"><div class="mbox ${wide?'wide':''}">${html}</div></div>`}
+function closeModal(){$('#modal').innerHTML=''}
+let pendingOk=null;
+function askConfirm(msg,okLabel,danger,fn){pendingOk=fn;
+  openModal(`<h3>${msg}</h3><div class="mbtns"><button class="btn btn-ghost" onclick="pendingOk=null;closeModal()">Go back</button><button class="btn ${danger?'btn-red':'btn-yellow'}" onclick="const f=pendingOk;pendingOk=null;closeModal();f&&f()">${okLabel}</button></div>`)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ================= login ================= */
+function viewLogin(){
+  return `<div class="wrap narrow" style="max-width:980px">
+  <div class="hero"><div class="tag">Har bachha, sakushal ghar.</div><h1>Who is using Sakushal today?</h1><p>Demo version with sample data: ${BUSES.length} buses, ${STUDENTS.length} students. Names and numbers are made up.</p></div>
+  <div class="tip trysteps" style="margin:0 0 16px"><b>Try it yourself in 5 steps</b>
+   <ol><li><b>Bus Teacher</b>: open any bus, tap ✓ or ✗ for a few students and press <b>Submit morning attendance</b>.</li>
+   <li>Tap <b>Switch role</b> → <b>Reception</b>: find a student of the same bus and save an <b>Early leave</b>.</li>
+   <li><b>Switch role</b> → your <b>Bus Teacher</b> again: the alert is at the top, and the student is out of the Departure list.</li>
+   <li><b>Switch role</b> → <b>Admin</b>: see your bus on the Live dashboard, and the reports.</li>
+   <li><b>Switch role</b> → <b>Parent</b>: enter that child's scholar no. or the parent's mobile and see their day as a parent does.</li></ol>
+   <p class="muted" style="margin:6px 0 0">Today's attendance starts empty so you can mark it yourself. Past days, reports and sample changes are already filled in.</p>
+   <button class="btn" style="margin-top:10px" onclick="freshDemo()">↺ Start a fresh demo</button></div>
+  </div>
+  <div class="roles">
+    <div class="rolecard"><div class="ri">🚌</div><h3>Bus Teacher</h3><p>Morning boarding and afternoon departure check for your bus.</p>
+      <select id="busSel" onchange="updTch()">${BUSES.map(b=>`<option value="${b.no}">${busLabel(b.no)} — ${esc(b.route)}</option>`).join('')}</select>
+      <select id="tchSel" onchange="updTch(true)"></select>
+      <input id="subName" placeholder="Substitute teacher's name" style="display:none">
+      <input id="subPhone" placeholder="Substitute teacher's mobile" inputmode="tel" maxlength="10" style="display:none">
+      <button class="btn btn-primary" onclick="login('teacher')">Open my bus</button></div>
+    <div class="rolecard"><div class="ri">🛎️</div><h3>Reception</h3><p>Record early leaves, "not by bus today" and bus changes.</p>
+      <input id="recName" placeholder="Your name" value="Reception desk">
+      <button class="btn btn-primary" onclick="login('reception')">Open reception</button></div>
+    <div class="rolecard"><div class="ri">📊</div><h3>Admin</h3><p>Live status of all buses, student list, reports and settings.</p>
+      <button class="btn btn-primary" onclick="login('admin')">Open dashboard</button></div>
+    <div class="rolecard"><div class="ri">👨‍👩‍👧</div><h3>Parent</h3><p>See where your child is today: bus boarding, school, early leave and drop.</p>
+      <input id="parentId" placeholder="Registered mobile or scholar no." inputmode="numeric" maxlength="10" onkeydown="if(event.key==='Enter')login('parent')">
+      <button class="btn btn-primary" onclick="login('parent')">See my child</button>
+      <small class="muted">Demo: try scholar no. ${esc(STUDENTS[0].adm)}, or mobile ${esc(STUDENTS.find(s=>Number(s.adm)%20===0).phone)} (2 children)</small></div>
+  </div>
+`;
+}
+function updTch(keep){
+  const bs=$('#busSel'),ts=$('#tchSel');if(!bs||!ts)return;
+  if(!keep){const b=BUSES[Number(bs.value)-1];ts.innerHTML=`<option value="reg">${esc(b.teacher)} (regular teacher)</option><option value="sub">Substitute teacher…</option>`}
+  $('#subName').style.display=ts.value==='sub'?'':'none';$('#subPhone').style.display=ts.value==='sub'?'':'none';
+}
+function login(role){
+  const s={role};
+  if(role==='teacher'){
+    s.bus=Number($('#busSel').value);
+    if($('#tchSel').value==='sub'){const n=$('#subName').value.trim();if(!n){toast("Please type the substitute teacher's name",'err');$('#subName').focus();return}const ph=$('#subPhone').value.replace(/\s/g,'');if(!/^[6-9]\d{9}$/.test(ph)){toast("Please type the substitute teacher's 10-digit mobile",'err');$('#subPhone').focus();return}s.by=n;s.sub=true;s.phone=ph}
+    else{s.by=BUSES[s.bus-1].teacher;s.sub=false}
+  }
+  if(role==='reception')s.by=$('#recName').value.trim()||'Reception desk';
+  if(role==='parent'){
+    const q=$('#parentId').value.replace(/\D/g,'');
+    if(!q){toast('Please enter your registered mobile number or the scholar number','err');$('#parentId').focus();return}
+    const kids=ALL.filter(x=>x.phone===q||x.adm===q);
+    if(!kids.length){toast(q.length===10?'This mobile number is not registered with the school. Please contact reception.':'No student found with this scholar number.','err');$('#parentId').focus();return}
+    s.ids=kids.map(x=>x.id);s.by=kids[0].parent||'Parent';pSel=kids[0].id;
+  }
+  setSession(s);
+  if(role==='teacher'){tTab=null;initSeen()}
+  render();window.scrollTo(0,0);
+}
+function logout(){setSession(null);closeModal();render();window.scrollTo(0,0)}
+
+/* ================= bus teacher ================= */
+let tTab=null,seen=new Set();
+/* morning boarding is open until departure opens; then only departure. Admin can open departure early. */
+function depInfo(bus){
+  const d=day(),s=S(),x=d.depEarly[bus]||d.depEarly.all||null;
+  return{open:!!x||nowHM()>=s.depOpen,early:x,scope:d.depEarly[bus]?'bus':d.depEarly.all?'all':'',at:s.depOpen};
+}
+function phaseLocked(ph,bus){if(store.settings.testMode)return false;const o=depInfo(bus).open;return ph==='am'?o:!o}
+function lockGuard(ph){if(!phaseLocked(ph,session.bus))return false;toast(ph==='am'?'Morning boarding is closed now. Departure is open.':'Departure is not open yet.','err');render();return true}
+function lockedCard(ph,no){
+  const i=depInfo(no);
+  if(ph==='pm')return`<div class="card lockcard"><h3>🔒 Departure opens at ${t12(i.at)}</h3><p>Morning boarding is open now. Departure opens for all buses at <b>${t12(i.at)}</b> (${seasonName()} timings).</p><p class="muted">If school closes early (half day or a special case), the admin can open departure earlier.</p><button class="btn btn-primary" onclick="setTTab('am')">Go to Morning boarding</button></div>`;
+  return`<div class="card lockcard"><h3>🔒 Morning boarding is closed</h3><p>${i.early?`Departure was opened early at <b>${t12(i.early.t)}</b> by ${esc(i.early.by)} (${esc(i.early.reason)}).`:`Departure opened at <b>${t12(i.at)}</b>.`} Morning boarding and departure are never open at the same time.</p><button class="btn btn-primary" onclick="setTTab('pm')">Go to Departure</button></div>`;
+}
+function viewTeacher(){
+  const b=BUSES[session.bus-1],d=day(),sm=busSummary(b.no,d);
+  if(!tTab)tTab=depInfo(b.no).open?'pm':'am';
+  const lk=ph=>phaseLocked(ph,b.no)?'🔒 ':'',di=depInfo(b.no);
+  const head=`<div class="card bushead"><div class="busno">${pad(b.no)}</div><div><h2>${esc(b.route)}</h2>
+    <p>${b.stops.length} stops · ${sm.total} students</p><div class="contacts">${contact('Teacher',b.teacher,b.teacherPhone)}${contact('Driver',b.driver,b.driverPhone)}</div>${session.sub?`<p style="margin-top:6px"><span class="chip amber">Substitute today: ${esc(session.by)}</span></p>`:''}</div></div>
+    <div class="tabs"><button class="${tTab==='am'?'on':''}" onclick="setTTab('am')">${lk('am')}Morning boarding</button>
+    <button class="${tTab==='pm'?'on':''}" onclick="setTTab('pm')">${lk('pm')}Departure${!di.open?` <small>(${t12(di.at)})</small>`:''} ${sm.early?`<span class="pill red">${sm.early} left early</span>`:''}</button></div>`;
+  return `<div class="wrap narrow">${head}${alertsCard(b.no,d)}${busChangesCard(b.no)}${di.early&&tTab==='pm'&&!phaseLocked('pm',b.no)?`<div class="note amber">Departure was opened early today at ${t12(di.early.t)} by ${esc(di.early.by)}: ${esc(di.early.reason)}.</div>`:''}${phaseLocked(tTab,b.no)?lockedCard(tTab,b.no):tTab==='am'?teacherAM(b,d,sm):teacherPM(b,d,sm)}</div>`;
+}
+function setTTab(t){tTab=t;render();window.scrollTo(0,0)}
+function stuRow(s,on,time,onclick,extra){
+  return `<div class="row ${on?'on':''}"><button class="rowbtn" onclick="${onclick}"><span class="tick">${on?'✓':''}</span>
+  <span class="who"><b>${esc(s.name)}</b><small>Class ${clsLabel(s)} · Adm ${s.adm}${extra?' · '+extra:''}</small><small class="par">${parentLine(s)}</small></span>
+  <span class="meta">${on?t12(time):''}</span></button>${callBtn(s)}</div>`;
+}
+function teacherAM(b,d,sm){
+  const own=BY_BUS[b.no],total=own.length,tt=TT(b.no),g=store.settings.grace;
+  const present=own.filter(s=>isP(d,s.id)).length,absent=own.filter(s=>d.am[s.id]&&d.am[s.id].s==='A').length,left=total-present-absent;
+  let h='';
+  if(sm.amSub)h+=`<div class="note blue">Submitted at ${t12(sm.amSub.t)} by ${esc(sm.amSub.by)}. You can still correct it and submit again.</div>`;
+  const arr=d.arrive[b.no],lb=arr?toMin(arr.t)-toMin(tt.arrive):0;
+  h+=`<div class="card arrive"><div><b>🏫 Reaching school</b><div class="lbl">Scheduled ${t12(tt.arrive)} · ${seasonName()} timings · ${g} min grace</div>${arr?`<div style="margin-top:4px">Reached at <b class="${lb>g?'tred':'tgreen'}">${t12(arr.t)}</b> ${lb>g?`(${lb} min late)`:'(on time)'}</div>`:''}</div>
+    <button class="btn ${arr?'':'btn-primary'}" onclick="reachSchool()">${arr?'Update arrival time':'Bus reached school'}</button></div>`;
+  h+=`<div class="card counter"><div><span class="big">${present}</span><span class="of">/ ${total}</span><div class="lbl">present · <b class="tred">${absent} absent</b> · ${left} not marked</div></div>
+    <div class="cbtns"><button class="btn" onclick="amAll(true)">Mark remaining present</button><button class="btn btn-ghost" onclick="amAll(false)">Clear all</button></div></div>
+    <p class="hint">Tap ✓ for present or ✗ for absent. The time of every tap is saved along with your name.</p>`;
+  b.stops.forEach((st,i)=>{
+    const gs=own.filter(s=>s.stop===i);if(!gs.length)return;
+    const on=gs.filter(s=>isP(d,s.id)).length,pending=gs.filter(s=>!d.am[s.id]).length;
+    const act=(d.stopT[b.no]||{})[i],lt=act&&toMin(act)-toMin(tt.am[i])>g;
+    h+=`<div class="stophead"><span>${i+1}. ${esc(st)} · ${on}/${gs.length}<br><span class="stime">Scheduled ${t12(tt.am[i])}${act?` · reached <b class="${lt?'tred':'tgreen'}">${t12(act)}</b>`:''}</span></span>${pending?`<button class="btn sm stopbtn" onclick="stopDone(${i})">✓ Stop done (${pending} present)</button>`:'<span class="tgreen">✓ Done</span>'}</div>
+      <div class="list">${gs.map(s=>amRow(s,d.am[s.id])).join('')}</div>`;
+  });
+  h+=`<div class="actionbar"><div class="sum"><b>${present}</b> present · <b>${absent}</b> absent · <b>${left}</b> not marked</div>
+    <button class="btn btn-yellow" onclick="submitAM()">${sm.amSub?'Update':'Submit'} morning attendance</button></div>`;
+  return h;
+}
+function amRow(s,r){
+  const st=r?r.s:'';
+  return `<div class="row ${st==='P'?'on':st==='A'?'off':''}">
+  <span class="who"><b>${esc(s.name)}</b><small>Class ${clsLabel(s)} · Adm ${s.adm}</small><small class="par">${parentLine(s)}</small></span>
+  <span class="meta ${st==='A'?'tred':''}">${r?(st==='P'?'Present':'Absent')+'<br>'+t12(r.t):''}</span>
+  ${callBtn(s)}<span class="pa"><button class="pbtn p ${st==='P'?'act':''}" title="Present" onclick="tAM('${s.id}','P')">✓</button><button class="pbtn a ${st==='A'?'act':''}" title="Absent" onclick="tAM('${s.id}','A')">✗</button></span></div>`;
+}
+function tAM(id,v){if(lockGuard('am'))return;mutate(d=>{const r=d.am[id];if(r&&r.s===v)delete d.am[id];else{d.am[id]={s:v,...rec()};stamp(d,session.bus,BY_ID[id].stop)}});render()}
+function stamp(d,bus,i){d.stopT[bus]=d.stopT[bus]||{};if(!d.stopT[bus][i])d.stopT[bus][i]=nowHM()}
+function reachSchool(){if(lockGuard('am'))return;const b=session.bus;mutate(d=>{const first=!d.arrive[b];d.arrive[b]=rec();addLog(d,`${busLabel(b)} ${first?'reached':'updated arrival at'} school at ${t12(d.arrive[b].t)}`)});toast('Arrival time saved','ok');render()}
+function amAll(v){if(lockGuard('am'))return;const own=BY_BUS[session.bus];mutate(d=>{own.forEach(s=>{if(v){if(!d.am[s.id]){d.am[s.id]={s:'P',...rec()};stamp(d,session.bus,s.stop)}}else delete d.am[s.id]})});render()}
+function stopDone(i){if(lockGuard('am'))return;const g=BY_BUS[session.bus].filter(s=>s.stop===i);mutate(d=>{stamp(d,session.bus,i);g.forEach(s=>{if(!d.am[s.id])d.am[s.id]={s:'P',...rec()}})});render()}
+function submitAM(){if(lockGuard('am'))return;
+  const own=BY_BUS[session.bus],d=day();
+  const pres=own.filter(s=>isP(d,s.id)),abs=own.filter(s=>d.am[s.id]&&d.am[s.id].s==='A'),un=own.filter(s=>!d.am[s.id]);
+  const lst=arr=>`<div class="mlist">${arr.map(s=>`<div>${esc(s.name)} <small class="muted">· ${clsLabel(s)}</small></div>`).join('')}</div>`;
+  openModal(`<h3>Submit morning attendance?</h3><p><b>${pres.length}</b> present, <b>${abs.length}</b> absent${un.length?`, <b class="tred">${un.length} not marked</b>`:''}.</p>
+  ${un.length?`<div class="note amber">${un.length} student${un.length>1?'s are':' is'} not marked yet. They will be saved as <b>absent</b>.</div>${lst(un)}`:''}
+  ${abs.length?`<p class="muted" style="font-size:13px;margin-top:10px">Marked absent:</p>${lst(abs)}`:''}
+  <div class="mbtns"><button class="btn btn-ghost" onclick="closeModal()">Back</button><button class="btn btn-yellow" onclick="doSubmitAM()">Submit</button></div>`);
+}
+function doSubmitAM(){if(lockGuard('am'))return;
+  const b=session.bus;
+  mutate(d=>{
+    const first=!d.amSub[b],r=rec();
+    BY_BUS[b].forEach(s=>{if(!d.am[s.id])d.am[s.id]={s:'A',...r}});
+    d.amSub[b]={...r,sub:!!session.sub,phone:session.sub?session.phone||'':''};
+    const p=BY_BUS[b].filter(s=>isP(d,s.id)).length;
+    addLog(d,`${busLabel(b)} morning attendance ${first?'submitted':'updated'} by ${session.by}${session.sub?' (substitute)':''}: ${p}/${BY_BUS[b].length} present`);
+  });
+  closeModal();toast('Morning attendance submitted','ok');render();
+}
+function busAlerts(no,d){
+  return todayEntries(d).filter(x=>{
+    const s=x.s,ch=d.change[s.id];
+    if(x.type==='change')return s.bus===no||x.e.toBus===no;
+    return (ch?ch.toBus:s.bus)===no||s.bus===no;
+  });
+}
+function alertsCard(no,d){
+  const list=busAlerts(no,d);
+  if(!list.length)return`<div class="note green">🔔 No alerts from reception for your bus today.</div>`;
+  const early=list.filter(x=>x.type==='early').length;
+  return`<div class="card ${early?'alertcard':'alertcard soft'}"><h3>🔔 Today's alerts for your bus (${list.length})</h3>
+  <p class="hint" style="margin:0 0 4px">Latest first. These students are already taken out of your departure list.</p>
+  ${list.map(x=>{const s=x.s,e=x.e,inc=x.type==='change'&&e.toBus===no&&s.bus!==no,info=TYPE_INFO[x.type];
+    return`<div class="early"><div class="etime">${enteredAt(e)}</div><div><span class="chip ${info.chip}">${info.icon} ${inc?'Joins your bus today':x.type==='change'?'Goes in another bus today':info.label}</span>
+    <div><b>${esc(s.name)}</b> <small class="muted">· Class ${clsLabel(s)}${s.bus!==no?' · from '+busLabel(s.bus):''}</small></div>
+    <div class="edet par">${parentLine(s)} ${callBtn(s)}</div>
+    <div class="edet">${entryDetail(x)}</div></div></div>`}).join('')}</div>`;
+}
+function earlyCard(s,e){
+  return `<div class="early"><div class="etime">${t12(e.time)}</div><div><b>${esc(s.name)}</b> <small class="muted">· Class ${clsLabel(s)}</small>
+  <div class="edet">${esc(e.reason)} · with ${esc(e.by)} (${esc(e.rel)})${e.phone?' · '+esc(e.phone):''}${e.note?'<br>Note: '+esc(e.note):''}</div></div></div>`;
+}
+function dropHTML(b,d,sm){
+  let h='';
+  if(sm.pmSub){
+    const tt=TT(b.no),g=store.settings.grace,dt=d.dropT[b.no]||{},order=dropOrder(b.no,tt),lv=toMin(sm.pmSub.time)-toMin(tt.leave);
+    h+=`<h3 class="sec" style="margin-top:4px">🚌 Drop-off (${order.filter(i=>dt[i]).length}/${order.length} stops)</h3>
+    <p class="hint">Left school at <b>${t12(sm.pmSub.time)}</b> (scheduled ${t12(tt.leave)}${lv>g?`, <span class="tred">${lv} min late</span>`:''}). Tap "Dropped" at each stop when the children get down.</p>
+    <div class="list">${order.map((i,n)=>{const act=dt[i],dl=act?toMin(act)-toMin(tt.pm[i]):0,kids=BY_BUS[b.no].filter(s=>s.stop===i&&d.pm[s.id]).length;
+      return `<div class="row ${act?'on':''}"><span class="tick ${act?'':'num'}">${act?'✓':n+1}</span><span class="who"><b>${esc(b.stops[i])}${n===order.length-1?' <span class="chip">last stop</span>':''}</b><small>${kids} student${kids===1?'':'s'} · scheduled ${t12(tt.pm[i])}</small></span>
+      <span class="meta ${dl>g?'tred':''}">${act?`Dropped ${t12(act)}<br>${dl>g?dl+' min late':'on time'}`:''}</span>
+      ${act?`<button class="btn sm" onclick="dropStop(${i},false)">Undo</button>`:`<button class="btn sm btn-primary" onclick="dropStop(${i},true)">Dropped</button>`}</div>`}).join('')}</div>`;
+  }
+  return h;
+}
+function teacherPM(b,d,sm){
+  const roster=busRoster(b.no,d);
+  const cats={expected:[],boarded:[],early:[],nobus:[],absentAM:[]};
+  roster.forEach(r=>cats[pmCategory(r.s,d)].push(r));
+  const toBoard=[...cats.expected,...cats.boarded];
+  let h='';
+  if(!sm.amSub)h+=`<div class="note amber">Morning attendance was not submitted, so the full bus list is shown.</div>`;
+  if(sm.pmSub){
+    const mi=(sm.pmSub.missing||[]).length;
+    const mn=missingNow(b.no,d);
+    h+=mi&&mn.length?`<div class="card alertcard"><h3>🚨 Missing at departure (${mn.length})</h3><p class="edet" style="margin:0 0 8px">Departure submitted at ${t12(sm.pmSub.time)} by ${esc(sm.pmSub.by||'')}. Call the parent or reception. If the child is found, tick them below and submit again.</p>${missingRows(mn,b.no)}</div>`
+      :mi?`<div class="note green">Departure submitted at ${t12(sm.pmSub.time)} with ${mi} missing; all of them have been found since. Submit again to update.</div>`
+         :`<div class="note green">Departure submitted at ${t12(sm.pmSub.time)} by ${esc(sm.pmSub.by||'')}. All students accounted for.</div>`;
+  }
+  if(sm.pmSub)h+=dropHTML(b,d,sm);
+  const miss=sm.missing;
+  h+=`<div class="card counter ${miss===0&&sm.expected?'good':''}"><div><span class="big">${sm.boarded}</span><span class="of">/ ${sm.expected}</span>
+    <div class="lbl">boarded · <b class="${miss?'tred':'tgreen'}">${miss} still to come</b></div></div>
+    <div class="cbtns"><button class="btn" onclick="pmAll(true)">Mark all boarded</button><button class="btn btn-ghost" onclick="pmAll(false)">Clear</button></div></div>`;
+  if(!sm.pmSub&&miss>0&&miss<=10&&sm.boarded>0){const st=missingNow(b.no,d);h+=`<div class="card alertcard soft"><h3>⏳ Still to come (${st.length})</h3>${missingRows(st,b.no)}</div>`}
+  h+=`<h3 class="sec">To board (${toBoard.length})</h3>`;
+  const ownTB=toBoard.filter(x=>!x.transfer).map(x=>x.s);
+  const ptt=TT(b.no),dord=dropOrder(b.no);
+  h+=`<p class="hint">Listed in drop order: the last morning stop is the first drop.</p>`;
+  dord.forEach((i,n)=>{
+    const st=b.stops[i],g=ownTB.filter(s=>s.stop===i);if(!g.length)return;
+    const on=g.filter(s=>d.pm[s.id]).length;
+    h+=`<div class="stophead"><span>Drop ${n+1}. ${esc(st)}${n===dord.length-1?' (last stop)':''}<br><span class="stime">Drop at ${t12(ptt.pm[i])} · morning stop ${i+1}</span></span><span>${on}/${g.length}</span></div>
+      <div class="list">${g.map(s=>stuRow(s,!!d.pm[s.id],d.pm[s.id]&&d.pm[s.id].t,`tPM('${s.id}')`)).join('')}</div>`;
+  });
+  const tr=toBoard.filter(x=>x.transfer).map(x=>x.s);
+  if(tr.length){
+    const on=tr.filter(s=>d.pm[s.id]).length;
+    h+=`<div class="stophead"><span>From other buses — today only</span><span>${on}/${tr.length}</span></div>
+      <div class="list">${tr.map(s=>stuRow(s,!!d.pm[s.id],d.pm[s.id]&&d.pm[s.id].t,`tPM('${s.id}')`,`<span class="chip blue">from ${busLabel(s.bus)}</span>${d.change[s.id].note?' drop: '+esc(d.change[s.id].note):''}`)).join('')}</div>`;
+  }
+  if(!toBoard.length)h+=`<p class="hint">No students to board.</p>`;
+  const away=cats.early.length+cats.nobus.length+BY_BUS[b.no].filter(s=>d.change[s.id]&&d.change[s.id].toBus!==b.no).length;
+  if(away)h+=`<p class="hint">${away} student${away>1?'s':''} not in this list because of reception alerts (see the top of the page).</p>`;
+  if(cats.absentAM.length)h+=`<h3 class="sec">Absent in morning bus (${cats.absentAM.length})</h3><p class="hint">Tick only if the child came to school some other way and is going home in this bus.</p>
+    <div class="list">${cats.absentAM.map(({s})=>stuRow(s,false,'',`tPM('${s.id}')`,'absent in morning')).join('')}</div>`;
+  h+=`<div class="actionbar"><div class="sum"><b>${sm.boarded}</b> boarded · <b class="${miss?'tred':''}">${miss}</b> still to come</div>
+    <button class="btn btn-yellow" onclick="submitPM()">${sm.pmSub?'Update':'Submit'} departure</button></div>`;
+  return h;
+}
+function dropStop(i,on){if(lockGuard('pm'))return;
+  const b=session.bus;
+  mutate(d=>{d.dropT[b]=d.dropT[b]||{};
+    if(on){d.dropT[b][i]=nowHM();if(dropOrder(b).slice(-1)[0]===i)addLog(d,`${busLabel(b)} reached its last stop (${BUSES[b-1].stops[i]}) at ${t12(nowHM())}`)}
+    else delete d.dropT[b][i]});
+  render();
+}
+function tPM(id){if(lockGuard('pm'))return;mutate(d=>{if(d.pm[id])delete d.pm[id];else d.pm[id]=rec()});render()}
+function pmAll(v){if(lockGuard('pm'))return;
+  const b=session.bus;
+  mutate(d=>{const t=nowHM();busRoster(b,d).forEach(({s})=>{if(v){if(pmCategory(s,d)==='expected')d.pm[s.id]={t,by:session.by}}else delete d.pm[s.id]})});
+  render();
+}
+function submitPM(){if(lockGuard('pm'))return;
+  const b=session.bus,d=day();
+  const missing=busRoster(b,d).filter(({s})=>pmCategory(s,d)==='expected').map(r=>r.s);
+  const rp=store.settings.receptionPhone;
+  if(!missing.length){
+    openModal(`<h3>Submit departure?</h3><p>All students are accounted for. The bus can leave.</p>
+    <div class="mbtns"><button class="btn btn-ghost" onclick="closeModal()">Back</button><button class="btn btn-yellow" onclick="doSubmitPM()">Submit departure</button></div>`);
+    return;
+  }
+  openModal(`<h3 class="tred">${missing.length} student${missing.length>1?'s':''} not in the bus</h3>
+  <p>No early leave or "not by bus" entry exists for ${missing.length>1?'these students':'this student'}. Please check with reception before leaving.</p>
+  <div class="mlist">${missing.map(s=>`<div style="display:flex;gap:10px;align-items:center"><span style="flex:1"><b>${esc(s.name)}</b> <small class="muted">· Class ${clsLabel(s)} · Adm ${s.adm}</small><br><small>${parentLine(s)}</small></span>${callBtn(s)}</div>`).join('')}</div>
+  ${rp?`<div class="callbox"><span>Reception<br><b>${esc(rp)}</b></span><span class="cbtns"><button class="btn sm" onclick="copyText('${esc(rp)}')">Copy number</button><a class="btn btn-primary sm" href="#" onclick="return false">📞 Call</a></span></div>`:`<p class="hint">Add the reception phone number in Admin → Settings to show a call button here.</p>`}
+  <div class="mbtns"><button class="btn btn-ghost" onclick="closeModal()">Back to list</button><button class="btn btn-red" onclick="doSubmitPM()">Submit with ${missing.length} missing</button></div>`);
+}
+function doSubmitPM(){if(lockGuard('pm'))return;
+  const b=session.bus;
+  mutate(d=>{
+    const missing=busRoster(b,d).filter(({s})=>pmCategory(s,d)==='expected').map(r=>r.s.id);
+    d.pmSub[b]={time:nowHM(),missing,by:session.by,sub:!!session.sub};
+    if(missing.length)addLog(d,`${busLabel(b)} departed (by ${session.by}) with ${missing.length} missing: ${missing.slice(0,5).map(id=>BY_ID[id].name).join(', ')}${missing.length>5?` and ${missing.length-5} more`:''}`,'alert');
+    else addLog(d,`${busLabel(b)} departed — all students accounted for (by ${session.by})`);
+  });
+  closeModal();toast('Departure submitted','ok');render();
+}
+function relevantKeys(){
+  const d=day(),b=session.bus,ids=new Set(busRoster(b,d).map(r=>r.s.id));
+  BY_BUS[b].forEach(s=>ids.add(s.id));
+  const keys=[];
+  ids.forEach(id=>{if(d.early[id])keys.push(['e',id]);if(d.nobus[id])keys.push(['n',id]);if(d.change[id])keys.push(['c',id])});
+  return keys;
+}
+function initSeen(){seen=new Set(relevantKeys().map(k=>k.join(':')))}
+function checkTeacherAlerts(){
+  const d=day();
+  relevantKeys().forEach(([t,id])=>{
+    const k=t+':'+id;if(seen.has(k))return;seen.add(k);
+    const s=BY_ID[id];
+    if(t==='e'){const e=d.early[id];toast(`<b>⚠ ${esc(s.name)} (${clsLabel(s)}) left school early</b><br>${t12(e.time)} · with ${esc(e.by)} (${esc(e.rel)}) · ${esc(e.reason)}`,'alert')}
+    else if(t==='n')toast(`<b>${esc(s.name)}</b> (${clsLabel(s)}) will not take the bus today`,'warn');
+    else{const c=d.change[id];toast(c.toBus===session.bus?`<b>${esc(s.name)}</b> (from ${busLabel(s.bus)}) will travel in your bus today`:`<b>${esc(s.name)}</b> will go in ${busLabel(c.toBus)} today`,'warn')}
+  });
+}
+
+/* ================= today's entries + school time rules ================= */
+const TYPE_INFO={early:{label:'Left early',chip:'red',icon:'⚠'},nobus:{label:'Not by bus today',chip:'amber',icon:'🚫'},change:{label:'Bus change today',chip:'blue',icon:'🔁'}};
+function entryKey(e){ // newest first: exact save time, or the HH:MM it was entered
+  if(e.ts)return e.ts;const v=e.at||e.time||'00:00',[h,m]=v.split(':').map(Number),x=new Date();x.setHours(h,m,0,0);return x.getTime();
+}
+function todayEntries(d,type){
+  const out=[];
+  ['early','nobus','change'].forEach(t=>{if(type&&t!==type)return;Object.entries(d[t]||{}).forEach(([id,e])=>{if(BY_ID[id])out.push({type:t,id,s:BY_ID[id],e,key:entryKey(e)})})});
+  return out.sort((a,b)=>b.key-a.key);
+}
+const hasEntry=(d,id)=>!!(d.early[id]||d.nobus[id]||d.change[id]);
+const enteredAt=e=>t12(e.at||e.time);
+function entryDetail(x){
+  const e=x.e;
+  if(x.type==='early')return`Left at <b>${t12(e.time)}</b> · ${esc(e.reason)} · with ${esc(e.by)} (${esc(e.rel)})${e.phone?' · '+esc(e.phone):''}${e.note?' · '+esc(e.note):''}`;
+  if(x.type==='nobus')return`${esc(e.reason)}${e.note?' · '+esc(e.note):''}`;
+  return`${busLabel(x.s.bus)} → <b>${busLabel(e.toBus)}</b>${e.note?' · drop: '+esc(e.note):''}`;
+}
+/* reception may record only on a school day, during school time (Admin → Settings has a testing switch) */
+function schoolWindow(){
+  const s=S(),now=nowHM(),sun=new Date().getDay()===0,test=!!store.settings.testMode;
+  return{start:s.start,end:s.dismiss,now,test,sun,
+    before:!test&&now<s.start,after:!test&&now>s.dismiss,closed:!test&&sun};
+}
+function entryBlock(type){ // returns a message when this kind of entry cannot be recorded now
+  const w=schoolWindow();
+  if(w.closed)return'Today is Sunday. Entries can be recorded only on school days.';
+  if(w.after)return`School is over for today (chhutti at ${t12(w.end)}). Entries for today can be recorded only until then.`;
+  if(type==='early'&&w.before)return`School starts at ${t12(w.start)}. An early leave can be recorded only after that.`;
+  return'';
+}
+
+/* ================= parent ================= */
+function childToday(s,d){
+  const bus=d.change[s.id]?d.change[s.id].toBus:s.bus,b=BUSES[s.bus-1],tt=TT(s.bus),R=s.bus?d.am[s.id]:null;
+  const st={bus,early:d.early[s.id],nobus:d.nobus[s.id],change:d.change[s.id],am:R,arrive:s.bus&&d.arrive[s.bus],pm:d.pm[s.id],pmSub:d.pmSub[bus],
+    drop:s.bus&&bus===s.bus&&(d.dropT[s.bus]||{})[s.stop],missing:false};
+  st.missing=!!(st.pmSub&&pmCategory(s,d)==='expected');
+  // one line that sums up where the child is
+  if(!s.bus)st.now={t:'No bus service',c:'grey',i:'🚗'};
+  else if(st.early)st.now={t:`Left school early at ${t12(st.early.time)} with ${st.early.by} (${st.early.rel})`,c:'amber',i:'🏠'};
+  else if(st.missing)st.now={t:'Not in the bus at departure. The school is checking. Please call the school.',c:'red',i:'⚠️'};
+  else if(st.drop)st.now={t:`Dropped at ${b.stops[s.stop]} at ${t12(st.drop)}`,c:'green',i:'✅'};
+  else if(st.pm&&st.pmSub)st.now={t:'On the way home in '+busLabel(bus),c:'blue',i:'🚌'};
+  else if(st.pm)st.now={t:'In the bus, waiting to leave school',c:'blue',i:'🚌'};
+  else if(R&&R.s==='A'||(!R&&d.amSub[s.bus]))st.now={t:'Marked absent in the morning bus',c:'grey',i:'—'};
+  else if(st.arrive&&R)st.now={t:`At school since ${t12(st.arrive.t)}`,c:'green',i:'🏫'};
+  else if(R)st.now={t:`Boarded at ${t12(R.t)}, on the way to school`,c:'blue',i:'🚌'};
+  else st.now={t:`Waiting for the morning bus (pickup ${t12(tt.am[s.stop])})`,c:'grey',i:'⏳'};
+  return st;
+}
+function parentStep(done,icon,title,detail,cls){return`<li class="pstep ${done?'done':''} ${cls||''}"><span class="pdot">${done?'✓':icon}</span><div><b>${title}</b>${detail?`<div class="muted">${detail}</div>`:''}</div></li>`}
+function parentChild(s,d){
+  const st=childToday(s,d),b=s.bus?BUSES[s.bus-1]:null,tt=s.bus?TT(s.bus):null,tc=b?todayTeacher(b,busSummary(s.bus,d)):null;
+  let h=`<div class="card pchild"><div class="mhead" style="margin:0"><div><h2>${esc(s.name)}</h2><p class="muted" style="margin:0">Class ${clsLabel(s)} · Scholar no. ${s.adm}</p></div>${b?`<span class="busno sm">${pad(s.bus)}</span>`:''}</div>
+  <div class="pnow ${st.now.c}"><span>${st.now.i}</span><b>${esc(st.now.t)}</b></div>`;
+  if(b){
+    h+=`<p class="muted" style="margin:8px 0 0">${busLabel(s.bus)} · ${esc(b.route)} · Stop: <b>${esc(b.stops[s.stop])}</b></p>
+    <div class="contacts">${contact(tc.sub?'Bus teacher (substitute)':'Bus teacher',tc.name,tc.phone)}${contact('Driver',b.driver,b.driverPhone)}</div>
+    <h3 class="sec" style="margin:18px 0 6px">Today, ${dmy(dKey())}</h3><ol class="ptimeline">`;
+    const R=st.am;
+    h+=parentStep(!!R&&R.s==='P','🚏','Morning pickup',R?(R.s==='P'?`Boarded at ${t12(R.t)} at ${esc(b.stops[s.stop])}`:`Marked absent at ${t12(R.t)}`):`Pickup time ${t12(tt.am[s.stop])} at ${esc(b.stops[s.stop])}`,R&&R.s==='A'?'warn':'');
+    h+=parentStep(!!st.arrive&&R&&R.s==='P','🏫','Reached school',st.arrive?`Bus reached at ${t12(st.arrive.t)}`:`Expected by ${t12(tt.arrive)}`);
+    if(st.early)h+=parentStep(true,'⚠','Left school early',`${t12(st.early.time)} · ${esc(st.early.reason)} · with ${esc(st.early.by)} (${esc(st.early.rel)})`,'warn');
+    else if(st.nobus)h+=parentStep(true,'🚫','Not taking the bus home today',esc(st.nobus.reason),'warn');
+    else{
+      if(st.change)h+=parentStep(true,'🔁',`Going home in ${busLabel(st.change.toBus)} today`,st.change.note?'Drop: '+esc(st.change.note):'','warn');
+      h+=parentStep(!!st.pm,'🚌','Boarded the bus home',st.pm?`At ${t12(st.pm.t)}`:st.missing?'<span class="tred">Not in the bus when it left. Please call the school.</span>':`Bus leaves school around ${t12(TT(st.bus).leave)}`,st.missing?'bad':'');
+      if(!st.change)h+=parentStep(!!st.drop,'🏠',`Dropped at ${esc(b.stops[s.stop])}`,st.drop?`At ${t12(st.drop)}`:`Expected around ${t12(tt.pm[s.stop])}`);
+    }
+    h+=`</ol>`;
+  }
+  // last school days
+  const ks=Object.keys(store.days).filter(k=>k<dKey()&&!store.days[k].hist).sort().reverse().slice(0,7);
+  if(b&&ks.length)h+=`<h3 class="sec" style="margin:18px 0 6px">Last ${ks.length} school day${ks.length>1?'s':''}</h3><div class="tablewrap" style="max-height:none"><table class="tbl"><thead><tr><th>Date</th><th>Morning bus</th><th>Home</th></tr></thead><tbody>
+    ${ks.map(k=>{const dd=store.days[k],r=dd.am[s.id],e=dd.early[s.id],n=dd.nobus[s.id],p=dd.pm[s.id];
+      return`<tr><td>${dmy(k)}</td><td>${r?(r.s==='P'?`<span class="chip green">Boarded ${t12(r.t)}</span>`:'<span class="chip red">Absent</span>'):'<span class="chip">—</span>'}</td>
+      <td>${e?`<span class="chip amber">Left early ${t12(e.time)}</span>`:n?'<span class="chip amber">Not by bus</span>':p?`<span class="chip green">Bus ${t12(p.t)}</span>`:'<span class="chip">—</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
+  return h+`</div>`;
+}
+let pSel=null;
+function viewParent(){
+  const d=day(),kids=(session.ids||[]).map(id=>BY_ID[id]).filter(Boolean),rp=store.settings.receptionPhone;
+  if(!kids.find(k=>k.id===pSel))pSel=kids[0]&&kids[0].id;
+  const pick=kids.length>1?`<div class="card"><h3>Your children (${kids.length})</h3><p class="muted" style="margin:0 0 8px">${kids.length} students are registered with this mobile number. Tap a name to see that child.</p>
+   <div class="list">${kids.map(s=>{const n=childToday(s,d).now;return`<button class="row ${s.id===pSel?'sel':''}" onclick="pSel='${s.id}';render();window.scrollTo(0,0)"><span class="pkid ${n.c}">${n.i}</span>
+    <span class="who"><b>${esc(s.name)}</b><small>Class ${clsLabel(s)} · Scholar no. ${s.adm} · ${busLabel(s.bus)}</small><small class="par">${esc(n.t)}</small></span>${s.id===pSel?'<span class="chip blue">Showing</span>':''}</button>`}).join('')}</div></div>`:'';
+  return`<div class="wrap narrow">${pick}
+  ${kids.filter(s=>s.id===pSel).map(s=>parentChild(s,d)).join('')}
+  <div class="card"><h3>Need help?</h3><p class="muted">For anything about your child's bus today, call the school reception.</p>${rp?`<div class="callbox"><span>Reception<br><b>${esc(rp)}</b></span>${callNum(rp,'Reception')}</div>`:'<p class="muted">The reception number will appear here once the school adds it.</p>'}
+  <p class="hint" style="margin-top:10px">This page updates by itself. In the real app you will also get a message when your child boards and gets down.</p></div></div>`;
+}
+
+/* ================= reception ================= */
+let rTab='early',rQuery='',rSel=null;
+const EARLY_REASONS=['Unwell / sick','Medical appointment','Family function','Parent pickup – family work','Other'];
+const RELATIONS=['Father','Mother','Grandparent','Uncle / Aunt','Brother / Sister','Other'];
+const NOBUS_REASONS=['Parent will pick up','Staying back for activity / practice','Going with relative','Other'];
+function viewReception(){
+  const d=day();
+  const n=Object.keys(d.early).length+Object.keys(d.nobus).length+Object.keys(d.change).length;
+  const tabs=[['early','Early leave'],['nobus','Not by bus today'],['change','Change bus today'],['reg',`Today's register (${n})`]];
+  let h=`<div class="wrap"><div class="tabs">${tabs.map(([k,l])=>`<button class="${rTab===k?'on':''}" onclick="setRTab('${k}')">${l}</button>`).join('')}</div>`;
+  if(store.settings.testMode)h+=`<div class="note amber">Testing mode is on: entries are allowed outside school time. Turn it off in Admin → Settings before real use.</div>`;
+  if(rTab==='reg')h+=receptionRegister(d);
+  else h+=`<div class="grid2"><div class="card"><h3>1. Find student</h3>
+    <input id="rq" class="input" placeholder="Name, admission no. or class (e.g. 5-B or 12 Science)" value="${esc(rQuery)}" oninput="rSearch(this.value)" autocomplete="off">
+    <div id="results" class="results">${resultsHTML(d)}</div></div>
+    <div class="card" id="rform">${formHTML(d)}</div></div>
+    ${sectionEntries(d,rTab)}
+    <p class="hint center">Every entry reaches the bus teacher's app instantly.</p>`;
+  return h+'</div>';
+}
+function setRTab(t){rTab=t;rSel=null;render()}
+function searchStudents(q){
+  q=q.trim().toLowerCase();if(q.length<2)return[];
+  const cm=clsQuery(q);
+  return STUDENTS.filter(s=>cm?cm(s):(s.name.toLowerCase().includes(q)||s.adm.startsWith(q))).slice(0,40);
+}
+function statusChips(s,d){
+  let c='';const a=amStatus(s,d);
+  c+=a==='present'?`<span class="chip green">In bus ${t12(d.am[s.id].t)}</span>`:a==='absent'?`<span class="chip red">Absent in bus</span>`:`<span class="chip">Morning not marked</span>`;
+  if(d.early[s.id])c+=`<span class="chip red">Left early ${t12(d.early[s.id].time)}</span>`;
+  if(d.nobus[s.id])c+=`<span class="chip amber">Not by bus</span>`;
+  if(d.change[s.id])c+=`<span class="chip blue">→ ${busLabel(d.change[s.id].toBus)}</span>`;
+  return c;
+}
+function resultsHTML(d){
+  if(rQuery.trim().length<2)return`<p class="hint">Type at least 2 letters of the name, the admission number (e.g. 10045) or a class (e.g. 7-A, 11 Commerce or 12 Science Hindi).</p>`;
+  const list=searchStudents(rQuery);
+  if(!list.length)return`<p class="hint">No student found.</p>`;
+  return `<div class="list">${list.map(s=>{const x=entryOf(d,s.id);return`<button class="row ${rSel===s.id?'sel':''} ${x?'locked':''}" onclick="selStu('${s.id}')">
+    <span class="who"><b>${esc(s.name)}</b><small>Class ${clsLabel(s)} · Adm ${s.adm} · ${busLabel(s.bus)}</small><div>${x?`<span class="chip ${TYPE_INFO[x.type].chip}">🔒 Entry recorded: ${TYPE_INFO[x.type].label} · ${enteredAt(x.e)}</span>`:statusChips(s,d)}</div></span></button>`}).join('')}</div>`;
+}
+function rSearch(v){rQuery=v;$('#results').innerHTML=resultsHTML(day())}
+function entryOf(d,id){for(const t of ['early','nobus','change'])if(d[t][id])return{type:t,id,s:BY_ID[id],e:d[t][id]};return null}
+function entryAlert(id){
+  const x=entryOf(day(),id);if(!x)return;const s=x.s,i=TYPE_INFO[x.type];
+  openModal(`<h3 class="tred">⚠ Entry already recorded</h3>
+  <p><b>${esc(s.name)}</b> (Class ${clsLabel(s)}, Adm ${s.adm}) already has an entry today. Only one entry is allowed per student per day.</p>
+  <div class="note ${x.type==='early'?'red':x.type==='nobus'?'amber':'blue'}"><span class="chip ${i.chip}">${i.icon} ${i.label}</span><br>${entryDetail(x)}<br><small>Entered at ${enteredAt(x.e)}${x.e.enteredBy?' by '+esc(x.e.enteredBy):''}</small></div>
+  <p class="hint">If this entry is wrong, cancel it first and then record the correct one.</p>
+  <div class="mbtns"><button class="btn" onclick="closeModal();rTab='reg';rSel=null;render()">Open Today's register</button><button class="btn btn-primary" onclick="closeModal()">OK</button></div>`);
+}
+function selStu(id){if(hasEntry(day(),id)){rSel=null;render();entryAlert(id);return}rSel=id;render()}
+const opts=(arr,sel)=>arr.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
+function formHTML(d){
+  const title={early:'2. Early leave details',nobus:'2. Not taking the bus today',change:'2. Change bus for today'}[rTab];
+  const blk=entryBlock(rTab);
+  if(blk)return`<h3>${title}</h3><div class="note red">${blk}</div>`;
+  if(!rSel||!BY_ID[rSel]||hasEntry(d,rSel))return`<h3>${title}</h3><p class="muted">Select a student from the list.</p>`;
+  const s=BY_ID[rSel],b=BUSES[s.bus-1];
+  let h=`<h3>${title}</h3><div class="stu"><b>${esc(s.name)}</b><div class="sm">Class ${clsLabel(s)} · Adm ${s.adm}</div><div class="sm">${parentLine(s)}</div>
+    <div class="sm">${busLabel(s.bus)} · ${esc(b.route)} · Stop: ${esc(b.stops[s.stop])}</div><div>${statusChips(s,d)}</div></div>`;
+  if(rTab==='early'){
+    const e=d.early[s.id];
+    if(e)return h+`<div class="note red" style="margin-top:10px">Left early at <b>${t12(e.time)}</b> · ${esc(e.reason)} · with ${esc(e.by)} (${esc(e.rel)})${e.phone?' · '+esc(e.phone):''}${e.note?'<br>Note: '+esc(e.note):''}<br><small>Entered by ${esc(e.enteredBy||'—')} at ${t12(e.at)}</small></div>
+      <button class="btn" onclick="cancelEntry('early','${s.id}')">Cancel this entry</button>`;
+    const target=d.change[s.id]?d.change[s.id].toBus:s.bus;
+    return h+`<label>Reason<select id="fReason">${opts(EARLY_REASONS)}</select></label>
+      <label>Picked up by (name) *<input id="fBy" placeholder="e.g. Ramesh Sharma"></label>
+      <div class="two"><label>Relation<select id="fRel">${opts(RELATIONS)}</select></label><label>Phone<input id="fPhone" inputmode="tel" value="${esc(s.phone)}"></label></div>
+      <div class="two"><label>Time left<div class="sysbox">${sysStamp('both')}</div></label><label>Note<input id="fNote" placeholder="optional"></label></div>
+      <p class="hint">The date and time are taken from the system when you save. They cannot be changed.</p>
+      <button class="btn btn-yellow full" onclick="saveEarly()">Save early leave &amp; inform ${busLabel(target)}</button>`;
+  }
+  if(rTab==='nobus'){
+    const n=d.nobus[s.id];
+    if(n)return h+`<div class="note amber" style="margin-top:10px">Not taking the bus today · ${esc(n.reason)}${n.note?' — '+esc(n.note):''} (entered ${t12(n.time)}${n.enteredBy?' by '+esc(n.enteredBy):''})</div>
+      <button class="btn" onclick="cancelEntry('nobus','${s.id}')">Cancel this entry</button>`;
+    return h+`<label>Reason<select id="fReason">${opts(NOBUS_REASONS)}</select></label>
+      <label>Note<input id="fNote" placeholder="e.g. Mother will collect at 3 PM"></label>
+      <button class="btn btn-yellow full" onclick="saveNobus()">Save &amp; inform ${busLabel(s.bus)}</button>`;
+  }
+  const c=d.change[s.id];
+  if(c)return h+`<div class="note blue" style="margin-top:10px">Goes in <b>${busLabel(c.toBus)}</b> today${c.note?' — '+esc(c.note):''} (entered ${t12(c.time)}${c.enteredBy?' by '+esc(c.enteredBy):''})</div>
+    <button class="btn" onclick="cancelEntry('change','${s.id}')">Cancel this entry</button>`;
+  return h+`<label>Send in which bus today?<select id="fBus">${BUSES.filter(x=>x.no!==s.bus).map(x=>`<option value="${x.no}">${busLabel(x.no)} — ${esc(x.route)}</option>`).join('')}</select></label>
+    <label>Drop point / note<input id="fNote" placeholder="e.g. drop at grandparents' house, Gandhi Chowk"></label>
+    <button class="btn btn-yellow full" onclick="saveChange()">Save &amp; inform both buses</button>`;
+}
+function val(id){const el=$('#'+id);return el?el.value.trim():''}
+const dmy=k=>{if(!k)return'';const[y,m,d]=String(k).slice(0,10).split('-');return d+'/'+m+'/'+y};
+function dmyToIso(t){const m=String(t).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return'';const d=+m[1],mo=+m[2],y=+m[3],x=new Date(y,mo-1,d);
+  return x.getFullYear()===y&&x.getMonth()===mo-1&&x.getDate()===d?`${y}-${pad(mo)}-${pad(d)}`:''}
+function sysStamp(kind){ // kind: 'date' | 'time' | 'both'
+  const txt=kind==='time'?t12(nowHM()):kind==='date'?dmy(dKey()):dmy(dKey())+', '+t12(nowHM());
+  return`<span class="sysstamp" data-kind="${kind}">🕒 <b>${txt}</b> <small>from the system clock</small></span>`;
+}
+setInterval(()=>{document.querySelectorAll('.sysstamp').forEach(el=>{const k=el.dataset.kind,b=el.querySelector('b');if(b)b.textContent=k==='time'?t12(nowHM()):k==='date'?dmy(dKey()):dmy(dKey())+', '+t12(nowHM())})},10000);
+function dateField(id,iso,min,max,onch){
+  return`<span class="datef"><input id="${id}_t" class="datet" value="${dmy(iso)}" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" oninput="dmyType('${id}')" data-onch="${onch||''}">
+  <span class="calbtn" title="Open calendar">📅<input type="date" id="${id}" value="${iso||''}" ${min?`min="${min}"`:''} ${max?`max="${max}"`:''} tabindex="-1" aria-label="Pick a date" onchange="dmyPicked('${id}')"></span></span>`;
+}
+function dmyType(id){
+  const t=$('#'+id+'_t'),h=$('#'+id);let v=t.value.replace(/\D/g,'').slice(0,8);
+  t.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v;
+  h.value=dmyToIso(t.value);t.classList.toggle('bad',t.value.length===10&&!h.value);
+  const f=t.dataset.onch;if(f&&window[f])window[f]();
+}
+function dmyPicked(id){const t=$('#'+id+'_t'),h=$('#'+id);t.value=dmy(h.value);t.classList.remove('bad');const f=t.dataset.onch;if(f&&window[f])window[f]()}
+function dateErr(id,what){const t=$('#'+id+'_t');if(t&&t.value&&!val(id))return`Please enter the ${what} as dd/mm/yyyy (for example ${dmy(dKey())}).`;return`Please enter the ${what}.`}
+function guardEntry(type,s){
+  const blk=entryBlock(type);if(blk){toast(blk,'err');render();return false}
+  if(!s){toast('Select a student first','err');return false}
+  if(hasEntry(day(),s.id)){rSel=null;render();entryAlert(s.id);return false}
+  return true;
+}
+function afterSave(){rSel=null;rQuery=''}
+function saveEarly(){
+  const s=BY_ID[rSel];if(!guardEntry('early',s))return;
+  const by=val('fBy');
+  if(!by){toast('Please enter who picked up the student','err');$('#fBy').focus();return}
+  const tm=nowHM();
+  const e={ts:Date.now(),time:tm,reason:val('fReason'),by,rel:val('fRel'),phone:val('fPhone'),note:val('fNote'),at:nowHM(),enteredBy:session.by};
+  let target;
+  mutate(d=>{d.early[s.id]=e;target=d.change[s.id]?d.change[s.id].toBus:s.bus;
+    addLog(d,`${s.name} (${clsLabel(s)}, ${busLabel(target)}) left early at ${t12(e.time)} — ${e.reason}, with ${e.by} (${e.rel}) · entered by ${e.enteredBy}`,'early')});
+  afterSave();toast(`Saved. ${busLabel(target)} teacher has been informed.`,'ok');render();
+}
+function saveNobus(){
+  const s=BY_ID[rSel];if(!guardEntry('nobus',s))return;
+  mutate(d=>{d.nobus[s.id]={ts:Date.now(),reason:val('fReason'),note:val('fNote'),time:nowHM(),enteredBy:session.by};addLog(d,`${s.name} (${clsLabel(s)}, ${busLabel(s.bus)}) will not take the bus today — ${val('fReason')}`)});
+  afterSave();toast(`Saved. ${busLabel(s.bus)} teacher has been informed.`,'ok');render();
+}
+function saveChange(){
+  const s=BY_ID[rSel];if(!guardEntry('change',s))return;
+  const to=Number(val('fBus'));
+  mutate(d=>{d.change[s.id]={ts:Date.now(),toBus:to,note:val('fNote'),time:nowHM(),enteredBy:session.by};addLog(d,`${s.name} (${clsLabel(s)}) goes in ${busLabel(to)} instead of ${busLabel(s.bus)} today`)});
+  afterSave();toast(`Saved. ${busLabel(s.bus)} and ${busLabel(to)} have been informed.`,'ok');render();
+}
+function cancelEntry(type,id){askConfirm('Cancel this entry?','Cancel entry',true,()=>doCancel(type,id))}
+function doCancel(type,id){
+  const s=BY_ID[id];
+  mutate(d=>{delete d[type][id];addLog(d,`Entry cancelled for ${s.name} (${clsLabel(s)})`)});
+  // let the teacher be alerted again if re-entered
+  toast('Entry cancelled');render();
+}
+function sectionEntries(d,type){
+  const list=todayEntries(d,type),info=TYPE_INFO[type];
+  return`<div class="card"><h3>${info.label}: recorded today (${list.length})</h3>${list.length?`<p class="hint" style="margin:0 0 6px">Latest first.</p>
+  <div class="list">${list.map(x=>`<div class="row static"><span class="who"><b>${esc(x.s.name)}</b><small>Class ${clsLabel(x.s)} · Adm ${x.s.adm} · ${busLabel(x.s.bus)} · entered ${enteredAt(x.e)}${x.e.enteredBy?' by '+esc(x.e.enteredBy):''}</small><div class="edet" style="color:var(--ink)">${entryDetail(x)}</div></span>
+  <button class="btn sm" onclick="cancelEntry('${x.type}','${x.id}')">Cancel</button></div>`).join('')}</div>`:'<p class="muted">Nothing recorded in this section today.</p>'}</div>`;
+}
+function receptionRegister(d){
+  const rows=todayEntries(d);
+  if(!rows.length)return`<div class="card"><h3>Today's register</h3><p class="muted">No entries yet today.</p></div>`;
+  return `<div class="card"><div class="mhead"><h3>Today's register (${rows.length})</h3><button class="btn sm" onclick="repEarly('${dKey()}')">⬇ Download early leaves (Excel/CSV)</button></div>
+  <p class="hint">Latest entry first. One entry per student per day.</p>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>Entered</th><th>Type</th><th>Student</th><th>Class</th><th>Bus</th><th>Details</th><th>Entered by</th><th></th></tr></thead><tbody>
+  ${rows.map(x=>{const s=x.s,i=TYPE_INFO[x.type];return`<tr><td>${enteredAt(x.e)}</td><td><span class="chip ${i.chip}">${i.label}</span></td><td>${esc(s.name)}<br><small class="muted">Adm ${s.adm}</small></td><td>${clsLabel(s)}</td><td>${busLabel(s.bus)}</td><td>${entryDetail(x)}</td><td>${esc(x.e.enteredBy||'')}</td><td><button class="btn sm" onclick="cancelEntry('${x.type}','${x.id}')">Cancel</button></td></tr>`}).join('')}
+  </tbody></table></div></div>`;
+}
+
+/* ================= admin ================= */
+let aTab='dash',aBusFilter='',aQuery='',aRepDate=null;
+function viewAdmin(){
+  const tabs=[['dash','Live dashboard'],['students','Students'],['admissions','New admissions'],['transport','Transport changes'],['reports','Daily reports'],['insights','Insights'],['tt','Timetables'],['settings','Settings & demo']];
+  let h=`<div class="wrap"><div class="tabs">${tabs.map(([k,l])=>`<button class="${aTab===k?'on':''}" onclick="setATab('${k}')">${l}</button>`).join('')}</div>`;
+  const d=day();
+  h+=aTab==='dash'?adminDash(d):aTab==='students'?adminStudents():aTab==='admissions'?adminAdmissions():aTab==='transport'?adminTransport():aTab==='reports'?adminReports():aTab==='insights'?adminInsights():aTab==='tt'?adminTimetable():adminSettings();
+  return h+'</div>';
+}
+function setATab(t){aTab=t;render()}
+function missingCard(d){
+  const rows=BUSES.filter(b=>d.pmSub[b.no]).map(b=>({b,list:missingNow(b.no,d)})).filter(x=>x.list.length);
+  if(!rows.length)return'';const n=rows.reduce((a,x)=>a+x.list.length,0);
+  return`<div class="card alertcard"><h3>🚨 Children missing at departure (${n})</h3>
+  ${rows.map(({b,list})=>{const tc=todayTeacher(b,busSummary(b.no,d));return`<div class="missbus"><div class="mhead" style="margin:10px 0 6px"><b>${busLabel(b.no)} · ${esc(b.route)}</b><span class="contacts" style="margin:0">${contact(tc.sub?'Substitute':'Teacher',tc.name,tc.phone)}</span></div>${missingRows(list,b.no)}</div>`}).join('')}</div>`;
+}
+function missingNow(no,d){return busRoster(no,d).filter(({s})=>pmCategory(s,d)==='expected').map(r=>r.s)}
+function missingRows(list,no){
+  const b=BUSES[no-1];
+  return`<div class="list">${list.map(s=>`<div class="row static missrow"><span class="who"><b>${esc(s.name)}</b><small>Class ${clsLabel(s)} · Adm ${s.adm}${s.bus!==no?' · from '+busLabel(s.bus):` · Stop: ${esc(b.stops[s.stop])}`}</small><small class="par">${parentLine(s)}</small></span>${callBtn(s)}</div>`).join('')}</div>`;
+}
+function tileStatus(sm){
+  if(sm.pmSub){const m=sm.missNow!=null?sm.missNow:(sm.pmSub.missing||[]).length;return m?{cls:'red',label:`Departed · ${m} missing`}:{cls:'green',label:sm.tripDone?'Trip complete ✓':'Departed ✓'}}
+  if(sm.early)return{cls:'amber',label:`${sm.early} early leave${sm.early>1?'s':''}`};
+  if(sm.amSub)return{cls:'blue',label:'Arrived'};
+  if(sm.amPresent)return{cls:'blue',label:'Marking…'};
+  return{cls:'',label:'Not started'};
+}
+function adminDash(d){
+  const sums=BUSES.map(b=>busSummary(b.no,d));
+  const tot=f=>sums.reduce((a,s)=>a+f(s),0);
+  const amP=tot(s=>s.amPresent),amSubN=sums.filter(s=>s.amSub).length;
+  const amAbs=sums.reduce((a,s,i)=>a+(s.amSub?BY_BUS[i+1].length-s.amPresent:0),0);
+  const early=Object.keys(d.early).length,nob=Object.keys(d.nobus).length,chg=Object.keys(d.change).length;
+  const dep=sums.filter(s=>s.pmSub).length,miss=tot(s=>s.pmSub?(s.pmSub.missing||[]).length:0);
+  let h=lateNotice(sums)+depCard()+missingCard(d)+`<div class="stats">
+    <div class="stat"><div class="n">${STUDENTS.length}</div><div class="l">Bus students</div></div>
+    <div class="stat green"><div class="n">${amP}</div><div class="l">Came by bus today (${amSubN}/30 buses submitted)</div></div>
+    <div class="stat"><div class="n">${amAbs}</div><div class="l">Absent in morning bus</div></div>
+    <div class="stat amber"><div class="n">${early}</div><div class="l">Left early</div></div>
+    <div class="stat"><div class="n">${nob+chg}</div><div class="l">Not by bus / bus changed</div></div>
+    <div class="stat green"><div class="n">${dep}<span class="of">/30</span></div><div class="l">Buses departed</div></div>
+    <div class="stat red"><div class="n">${miss}</div><div class="l">Missing at departure</div></div>
+  </div>
+  <div class="dashgrid"><div class="card"><div class="mhead"><h3>All buses</h3></div>
+    <div class="legend"><span><i style="background:var(--idle)"></i>Not started</span><span><i style="background:var(--blue)"></i>Arrived</span><span><i style="background:#e3a008"></i>Early leaves</span><span><i style="background:var(--green)"></i>Departed OK</span><span><i style="background:var(--red)"></i>Missing</span></div>
+    <div class="tiles">${BUSES.map((b,i)=>{const sm=sums[i];if(sm.pmSub)sm.missNow=missingNow(b.no,d).length;const st=tileStatus(sm);
+      const tc=todayTeacher(b,sm);
+      return `<div class="tile ${st.cls}" role="button" tabindex="0" onclick="busDetail(${b.no})" onkeydown="if(event.key==='Enter')busDetail(${b.no})"><div class="tno">${busLabel(b.no)}</div><div class="troute">${esc(b.route)}</div>
+      <div class="tcon">${contact('Driver',b.driver,b.driverPhone)}</div><div class="tcon ${tc.sub?'sub':''}">${contact(tc.sub?'Substitute':'Teacher',tc.name,tc.phone)}</div>
+      <div class="tstat">${st.label}</div>${sm.pmSub?(()=>{const mn=missingNow(b.no,d);return mn.length?`<div class="tmiss">Missing: ${mn.slice(0,3).map(s=>esc(s.name)).join(', ')}${mn.length>3?` +${mn.length-3} more`:''}</div>`:''})():''}<div class="tnums">AM ${sm.amPresent}/${sm.total} · PM ${sm.boarded}/${sm.expected}</div></div>`}).join('')}</div></div>
+  <div class="card"><h3>Today's activity</h3><div class="feed">${d.log.length?d.log.slice(0,25).map(l=>`<div class="k-${l.kind}"><time>${t12(l.t)}</time>${esc(l.text)}</div>`).join(''):'<p class="muted">Nothing yet today.</p>'}</div></div></div>`;
+  return h;
+}
+function lateNotice(sums){
+  const s=S(),now=nowHM();let out='';
+  if(!sums.some(x=>x.amSub))return'';
+  if(now>s.amBy){const l=BUSES.filter((b,i)=>!sums[i].amSub);if(l.length)out+=`<div class="note amber">Morning attendance not submitted after ${t12(s.amBy)}: <b>${l.map(b=>busLabel(b.no)).join(', ')}</b></div>`}
+  if(now>s.pmBy){const l=BUSES.filter((b,i)=>sums[i].amSub&&!sums[i].pmSub);if(l.length)out+=`<div class="note amber">Departure not submitted after ${t12(s.pmBy)}: <b>${l.map(b=>busLabel(b.no)).join(', ')}</b></div>`}
+  return out;
+}
+const EARLY_DEP_REASONS=['Half day / early chhutti','Weather or emergency','Exam day','School event','Other'];
+function depCard(){
+  const d=day(),s=S(),now=nowHM(),bus=Object.keys(d.depEarly).filter(k=>k!=='all');
+  if(d.depEarly.all){const e=d.depEarly.all;return`<div class="note amber depbar"><span>🚌 <b>Departure opened early for all buses</b> at ${t12(e.t)} by ${esc(e.by)}: ${esc(e.reason)}. Morning boarding is closed.</span><button class="btn sm" onclick="undoEarly('all')">Undo</button></div>`}
+  if(now>=s.depOpen)return`<div class="note green depbar"><span>🚌 <b>Departure is open</b> for all buses since ${t12(s.depOpen)} (${seasonName()} timings). Morning boarding is closed.</span></div>`;
+  return`<div class="note blue depbar"><span>🌅 <b>Morning boarding is on.</b> Departure opens for all buses at <b>${t12(s.depOpen)}</b> (${seasonName()} timings).${bus.length?` Opened early for: ${bus.map(k=>busLabel(Number(k))).join(', ')}.`:''}</span><button class="btn sm btn-primary" onclick="earlyDialog('all')">Open departure early…</button></div>`;
+}
+function depBusLine(no){
+  const d=day(),i=depInfo(no);
+  if(d.depEarly[no])return`<div class="note amber" style="margin-top:8px">Departure opened early for this bus at ${t12(d.depEarly[no].t)}: ${esc(d.depEarly[no].reason)}. <button class="btn sm" onclick="undoEarly(${no})">Undo</button></div>`;
+  if(i.open)return`<p class="hint" style="margin-top:8px">Departure is open${i.early?' (opened early for all buses)':''}.</p>`;
+  return`<p style="margin-top:8px"><button class="btn sm" onclick="earlyDialog(${no})">Open departure early for this bus…</button> <small class="muted">Normally opens at ${t12(i.at)}.</small></p>`;
+}
+function earlyDialog(scope){
+  openModal(`<h3>Open departure early ${scope==='all'?'for all buses':'for '+busLabel(scope)}?</h3>
+  <p>Bus teachers will switch to Departure now and Morning boarding will close${scope==='all'?' for every bus':''}.</p>
+  <label>Reason<select id="edReason">${opts(EARLY_DEP_REASONS)}</select></label><label>Note<input id="edNote" placeholder="optional, e.g. chhutti at 12:30 PM"></label>
+  <div class="mbtns"><button class="btn btn-ghost" onclick="closeModal()">Go back</button><button class="btn btn-yellow" onclick="openEarly('${scope}')">Open departure now</button></div>`);
+}
+function openEarly(scope){
+  const reason=[val('edReason'),val('edNote')].filter(Boolean).join(' · ');
+  mutate(d=>{d.depEarly[scope]={t:nowHM(),by:'Admin',reason};addLog(d,`Departure opened early ${scope==='all'?'for all buses':'for '+busLabel(Number(scope))}: ${reason}`,'alert')});
+  closeModal();toast('Departure is open now. Bus teachers can see it.','ok');render();
+}
+function undoEarly(scope){
+  askConfirm(`Close the early departure ${scope==='all'?'for all buses':'for '+busLabel(Number(scope))}?`,'Close early departure',true,()=>{
+    mutate(d=>{delete d.depEarly[scope];addLog(d,`Early departure closed ${scope==='all'?'for all buses':'for '+busLabel(Number(scope))}`)});
+    closeModal();toast('Early departure closed');render()});
+}
+function amChip(s,d,by){
+  const a=amStatus(s,d),r=d.am[s.id],w=by&&r&&r.by?`<br><small class="muted">by ${esc(r.by)}</small>`:'';
+  return a==='present'?`<span class="chip green">${t12(r.t)}</span>${w}`:a==='absent'?`<span class="chip red">Absent${r?' '+t12(r.t):''}</span>${w}`:`<span class="chip">—</span>`;
+}
+function pmChip(s,d,by){
+  const c=pmCategory(s,d);
+  if(c==='early')return`<span class="chip amber">Left early ${t12(d.early[s.id].time)}</span>`;
+  if(c==='nobus')return`<span class="chip amber">Not by bus</span>`;
+  if(c==='boarded')return`<span class="chip green">Boarded ${t12(d.pm[s.id].t)}</span>${by&&d.pm[s.id].by?`<br><small class="muted">by ${esc(d.pm[s.id].by)}</small>`:''}`;
+  if(c==='absentAM')return`<span class="chip">Absent</span>`;
+  const b=d.change[s.id]?d.change[s.id].toBus:s.bus;
+  return d.pmSub[b]?`<span class="chip red">MISSING</span>`:`<span class="chip">Waiting</span>`;
+}
+function busDetail(no){
+  const b=BUSES[no-1],d=day(),sm=busSummary(no,d),roster=busRoster(no,d);
+  const out=BY_BUS[no].filter(s=>d.change[s.id]&&d.change[s.id].toBus!==no);
+  openModal(`<div class="mhead"><div><h2>${busLabel(no)} · ${esc(b.route)}</h2><div class="contacts">${contact('Teacher',b.teacher,b.teacherPhone)}${sm.amSub&&sm.amSub.sub?contact('Substitute today',sm.amSub.by,sm.amSub.phone):''}${contact('Driver',b.driver,b.driverPhone)}</div><p class="muted" style="margin-top:6px">Stops: ${b.stops.map(esc).join(' → ')}</p>${depBusLine(no)}</div><button class="btn sm" onclick="closeModal()">Close</button></div>
+  <p><span class="chip blue">Morning ${sm.amPresent}/${sm.total}${sm.amSub?' · submitted '+t12(sm.amSub.t)+' by '+esc(sm.amSub.by):''}</span><span class="chip green">Boarded ${sm.boarded}/${sm.expected}</span><span class="chip amber">Early ${sm.early}</span><span class="chip">Not by bus ${sm.nobus}</span>${sm.pmSub?`<span class="chip ${(sm.pmSub.missing||[]).length?'red':'green'}">Departed ${t12(sm.pmSub.time)}${sm.pmSub.by?' by '+esc(sm.pmSub.by):''}</span>`:''}</p>
+  ${sm.pmSub&&missingNow(no,d).length?`<div class="note red"><b>Missing at departure:</b> ${missingNow(no,d).map(s=>`${esc(s.name)} (${clsLabel(s)}, ${esc(s.phone)})`).join(', ')}</div>`:''}
+  <div class="tablewrap" style="max-height:50vh"><table class="tbl"><thead><tr><th>Student</th><th>Class</th><th>Stop</th><th>Morning</th><th>Departure</th></tr></thead><tbody>
+  ${roster.slice().sort((x,y)=>(pmCategory(y.s,d)==='expected')-(pmCategory(x.s,d)==='expected')).map(({s,transfer})=>`<tr><td>${esc(s.name)}<br><small class="muted">Adm ${s.adm}${transfer?' · from '+busLabel(s.bus):''}</small><br><small>${parentLine(s)}</small></td><td>${clsLabel(s)}</td><td>${transfer?'—':esc(b.stops[s.stop])}</td><td>${amChip(s,d,true)}</td><td>${pmChip(s,d,true)}</td></tr>`).join('')}
+  ${out.map(s=>`<tr><td>${esc(s.name)}<br><small class="muted">Adm ${s.adm}</small></td><td>${clsLabel(s)}</td><td>${esc(b.stops[s.stop])}</td><td>${amChip(s,d,true)}</td><td><span class="chip blue">→ ${busLabel(d.change[s.id].toBus)}</span></td></tr>`).join('')}
+  </tbody></table></div>`,true);
+}
+function adminStudents(){
+  return `<div class="card"><div class="filters"><select onchange="aBusFilter=this.value;fillStu()"><option value="">All buses</option><option value="own" ${aBusFilter==='own'?'selected':''}>Own vehicle (no bus)</option>${BUSES.map(b=>`<option value="${b.no}" ${String(aBusFilter)===String(b.no)?'selected':''}>${busLabel(b.no)} — ${esc(b.route)}</option>`).join('')}</select>
+  <input class="input" placeholder="Search name or admission no." value="${esc(aQuery)}" oninput="aQuery=this.value;fillStu()"></div>
+  <p class="hint" id="stuCount"></p>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>Adm</th><th>Name</th><th>Class</th><th>Bus</th><th>Stop</th><th>Parent</th><th>Parent mobile</th><th>Morning</th><th>Departure</th></tr></thead><tbody id="stuBody"></tbody></table></div>
+  <p class="hint">In the real app this list will be imported from the school's Excel sheet.</p></div>`;
+}
+function fillStu(){
+  const d=day(),q=aQuery.trim().toLowerCase();
+  let list=aBusFilter==='own'?ALL.filter(s=>!s.bus):STUDENTS;
+  if(aBusFilter&&aBusFilter!=='own')list=list.filter(s=>String(s.bus)===String(aBusFilter));
+  if(q)list=list.filter(s=>s.name.toLowerCase().includes(q)||s.adm.startsWith(q));
+  $('#stuBody').innerHTML=list.map(s=>`<tr><td>${s.adm}</td><td>${esc(s.name)}${s.isNew?` <span class="chip blue">new · ${shortDate(admOn(s))}</span>`:''}</td><td>${clsLabel(s)}</td><td>${busLabel(s.bus)}</td><td>${s.bus?esc(BUSES[s.bus-1].stops[s.stop]):'—'}</td><td>${esc(s.parent||'—')}</td><td>${esc(s.phone)}</td><td>${s.bus?amChip(s,d):'—'}</td><td>${s.bus?pmChip(s,d):'—'}</td></tr>`).join('');
+  $('#stuCount').textContent=list.length+' students';
+}
+function reportDates(){const k=Object.keys(store.days),t=dKey();if(!k.includes(t))k.push(t);return k.sort().reverse()}
+function adminReports(){
+  const keys=reportDates(),k=aRepDate&&keys.includes(aRepDate)?aRepDate:dKey();
+  const d=store.days[k]||emptyDay();
+  const rows=BUSES.map(b=>[b,busSummary(b.no,d)]);
+  const T=f=>rows.reduce((a,[,s])=>a+f(s),0);
+  return `<div class="card"><div class="mhead"><div><h3>Daily report</h3><p class="muted">${fmtDate(k)}</p></div>
+  <select style="max-width:240px;margin:0" onchange="aRepDate=this.value;render()">${keys.map(x=>`<option value="${x}" ${x===k?'selected':''}>${dmy(x)} · ${fmtDate(x).split(',')[0]}${store.days[x]&&store.days[x].hist?' (demo)':''}</option>`).join('')}</select></div>
+  <div style="margin-bottom:12px"><button class="btn sm" onclick="repBus('${k}')">⬇ Bus-wise summary</button> <button class="btn sm" onclick="repStu('${k}')">⬇ Student-wise detail</button> <button class="btn sm" onclick="repEarly('${k}')">⬇ Early leave register</button></div>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>Bus</th><th>Route</th><th>Teacher</th><th class="num">Students</th><th class="num">AM present</th><th class="num">Early leave</th><th class="num">Not by bus</th><th class="num">PM boarded</th><th class="num">Missing</th><th>Departed</th></tr></thead><tbody>
+  ${rows.map(([b,s])=>`<tr><td><b>${busLabel(b.no)}</b></td><td>${esc(b.route)}</td><td>${esc(b.teacher)}</td><td class="num">${s.total}</td><td class="num">${s.amPresent}</td><td class="num">${s.early}</td><td class="num">${s.nobus}</td><td class="num">${s.boarded}</td><td class="num ${s.pmSub&&(s.pmSub.missing||[]).length?'tred':''}">${s.pmSub?(s.pmSub.missing||[]).length:'—'}</td><td>${s.pmSub?t12(s.pmSub.time):'—'}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="3">Total</td><td class="num">${T(s=>s.total)}</td><td class="num">${T(s=>s.amPresent)}</td><td class="num">${T(s=>s.early)}</td><td class="num">${T(s=>s.nobus)}</td><td class="num">${T(s=>s.boarded)}</td><td class="num">${T(s=>s.pmSub?(s.pmSub.missing||[]).length:0)}</td><td></td></tr></tfoot></table></div>
+  <p class="hint">Downloads open directly in Excel.</p></div>`;
+}
+let DL=null;
+try{if(window.claude&&claude.use)claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
+function copyText(t){try{navigator.clipboard.writeText(t).then(()=>toast('Number copied','ok'),()=>toast('Select the number and copy it','warn'))}catch(e){toast('Select the number and copy it','warn')}}
+async function downloadCSV(name,rows){
+  const csv='\ufeff'+rows.map(r=>r.map(v=>{v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+  if(DL){try{await DL.save({filename:name,data:csv});toast('File saved','ok')}catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='rate_limited'?'A save is already open. Try again in a moment.':'This view cannot save files. Open Sakushal in the Claude app or a browser.','err')}return}
+  if(window.claude){toast('File saving is still loading. Try again in a moment.','warn');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function repBus(k){
+  const d=store.days[k]||emptyDay();
+  downloadCSV(`bus-summary-${k}.csv`,[['Bus','Route','Teacher','Teacher mobile','Driver','Driver mobile','Students','Morning present','Morning submitted','Morning marked by','Left early','Not by bus','Departure boarded','Missing','Departed at','Departure marked by'],
+    ...BUSES.map(b=>{const s=busSummary(b.no,d);return[busLabel(b.no),b.route,b.teacher,b.teacherPhone,b.driver,b.driverPhone,s.total,s.amPresent,s.amSub?t12(s.amSub.t):'',s.amSub?s.amSub.by:'',s.early,s.nobus,s.boarded,s.pmSub?(s.pmSub.missing||[]).length:'',s.pmSub?t12(s.pmSub.time):'',s.pmSub?s.pmSub.by||'':'']})]);
+}
+function repStu(k){
+  const d=store.days[k]||emptyDay();
+  downloadCSV(`student-bus-attendance-${k}.csv`,[['Adm no','Name','Class','Bus','Stop','Parent name','Parent mobile','Morning','Morning time','Morning marked by','Departure','Departure time','Departure marked by','Early leave time','Reason','Picked up by','Relation','Pickup phone','Early leave entered by','Bus changed to'],
+    ...STUDENTS.map(s=>{const a=amStatus(s,d),c=pmCategory(s,d),e=d.early[s.id],ch=d.change[s.id],r=d.am[s.id],p=d.pm[s.id];
+      const cb=ch?ch.toBus:s.bus;const pm=c==='expected'?(d.pmSub[cb]?'MISSING':'Not marked'):{early:'Left early',nobus:'Not by bus',boarded:'Boarded',absentAM:'Absent'}[c];
+      return[s.adm,s.name,clsLabel(s),busLabel(s.bus),BUSES[s.bus-1].stops[s.stop],s.parent||'',s.phone,{present:'Present',absent:'Absent',pending:'Not marked'}[a],r?t12(r.t):'',r?r.by:'',pm,p?t12(p.t):'',p?p.by:'',e?t12(e.time):'',e?e.reason:'',e?e.by:'',e?e.rel:'',e?e.phone:'',e?e.enteredBy||'':'',ch?busLabel(ch.toBus):'']})]);
+}
+function repEarly(k){
+  const d=store.days[k]||emptyDay();
+  const rows=Object.entries(d.early).sort((a,b)=>a[1].time.localeCompare(b[1].time)).map(([id,e])=>{const s=BY_ID[id];return[t12(e.time),s.adm,s.name,clsLabel(s),busLabel(s.bus),e.reason,e.by,e.rel,e.phone,e.note,t12(e.at),e.enteredBy||'']});
+  downloadCSV(`early-leave-register-${k}.csv`,[['Time','Adm no','Name','Class','Bus','Reason','Picked up by','Relation','Phone','Note','Entered at','Entered by'],...rows]);
+}
+let ttBus=1,ttSeason=null;
+function adminTimetable(){
+  const season=ttSeason||seasonOf(),cur=seasonOf(),b=BUSES[ttBus-1],tt=TT(ttBus,null,season),custom=!!(store.tt[ttBus]&&store.tt[ttBus][season]);
+  const inp=(id,v)=>`<input type="time" id="${id}" value="${v}" style="margin:0;max-width:160px">`;
+  return `<div class="card"><div class="mhead"><div><h3>Bus timetable</h3><p class="muted">The school is on <b>${cur==='winter'?'❄️ Winter':'☀️ Summer'}</b> timings today. Season dates are in Settings.</p></div>
+   <select style="max-width:300px;margin:0" onchange="ttBus=Number(this.value);render()">${BUSES.map(x=>`<option value="${x.no}" ${x.no===ttBus?'selected':''}>${busLabel(x.no)} — ${esc(x.route)}</option>`).join('')}</select></div>
+   <div class="subtabs" style="margin-bottom:14px">${['summer','winter'].map(s=>`<button class="${season===s?'on':''}" onclick="ttSeason='${s}';render()">${s==='summer'?'☀️ Summer':'❄️ Winter'}${s===cur?' (current)':''}</button>`).join('')}</div>
+   <div class="grid2"><div><h3 style="margin-bottom:8px">🌅 Morning pickup</h3><div class="tablewrap" style="max-height:none"><table class="tbl"><thead><tr><th>Stop</th><th>Pickup time</th></tr></thead><tbody>
+     ${b.stops.map((st,i)=>`<tr><td>${i+1}. ${esc(st)}</td><td>${inp('am'+i,tt.am[i])}</td></tr>`).join('')}
+     <tr><td><b>🏫 Reach school</b></td><td>${inp('ttArr',tt.arrive)}</td></tr></tbody></table></div></div>
+   <div><h3 style="margin-bottom:8px">🏠 Afternoon drop</h3><div class="tablewrap" style="max-height:none"><table class="tbl"><thead><tr><th>Stop</th><th>Drop time</th></tr></thead><tbody>
+     <tr><td><b>🏫 Leave school</b></td><td>${inp('ttLeave',tt.leave)}</td></tr>
+     ${dropOrder(ttBus).map((i,n,a)=>`<tr><td>Drop ${n+1}. ${esc(b.stops[i])}${n===a.length-1?' <span class="chip">last stop</span>':''}</td><td>${inp('pm'+i,tt.pm[i])}</td></tr>`).join('')}
+     </tbody></table></div><p class="hint">Drop order is fixed: the last morning stop is the first drop, and the first morning stop is the last. Drop times must increase in this order.</p></div></div>
+   <div class="mbtns" style="justify-content:flex-start"><button class="btn btn-primary" onclick="saveTT()">Save ${season} timetable</button>${custom?`<button class="btn" onclick="resetTT()">Reset to default</button>`:''}</div>
+   <p class="hint">${custom?'This bus has its own saved timetable.':'Showing the default timetable. Edit and save to make it this bus\'s own.'} A bus counts as late only when it is more than ${store.settings.grace} min behind its own timetable.</p></div>
+  <div class="card"><h3>Change all buses at once</h3><p class="muted">Useful when the school timing changes for winter or summer.</p>
+   <div class="two" style="max-width:560px"><label>Make the ${season} timetable of all 30 buses equal to<select id="shBase"><option value="summer">Summer timetable</option><option value="winter" ${season==='summer'?'selected':''}>Winter timetable</option></select></label>
+   <label>Plus / minus minutes<input type="number" id="shMin" value="${season==='winter'?60:-60}" step="5"></label></div>
+   <button class="btn" style="margin-top:12px" onclick="shiftAll('${season}')">Apply to all buses</button></div>`;
+}
+function saveTT(){
+  const season=ttSeason||seasonOf(),b=BUSES[ttBus-1];
+  const o={am:b.stops.map((_,i)=>val('am'+i)),arrive:val('ttArr'),leave:val('ttLeave'),pm:b.stops.map((_,i)=>val('pm'+i))};
+  if([...o.am,...o.pm,o.arrive,o.leave].some(x=>!x)){toast('Please fill in every time','err');return}
+  for(let i=1;i<o.am.length;i++)if(o.am[i]<o.am[i-1]){toast(`Pickup at stop ${i+1} is earlier than stop ${i}`,'err');return}
+  if(o.arrive<o.am[o.am.length-1]){toast('"Reach school" must be after the last pickup','err');return}
+  if(o.pm.some(x=>x<o.leave)){toast('Drop times must be after "Leave school"','err');return}
+  const dord=dropOrder(ttBus);for(let n=1;n<dord.length;n++)if(o.pm[dord[n]]<o.pm[dord[n-1]]){toast(`Drop ${n+1} (${b.stops[dord[n]]}) is earlier than drop ${n} (${b.stops[dord[n-1]]}). The evening route is the morning route in reverse.`,'err');return}
+  store=load();store.tt[ttBus]=store.tt[ttBus]||{};store.tt[ttBus][season]=o;persist();toast(`${busLabel(ttBus)} ${season} timetable saved`,'ok');render();
+}
+function resetTT(){const season=ttSeason||seasonOf();store=load();if(store.tt[ttBus])delete store.tt[ttBus][season];persist();toast('Back to the default timetable');render()}
+function shiftAll(target){
+  const base=val('shBase'),m=Number(val('shMin'))||0;
+  askConfirm(`Set the ${target} timetable of all 30 buses to the ${base} timetable ${m>=0?'+':''}${m} min?`,'Apply to all buses',false,()=>doShift(target,base,m));
+}
+function doShift(target,base,m){
+  store=load();
+  BUSES.forEach(b=>{const t=TT(b.no,null,base),sh=x=>hm(toMin(x)+m);store.tt[b.no]=store.tt[b.no]||{};store.tt[b.no][target]={am:t.am.map(sh),arrive:sh(t.arrive),leave:sh(t.leave),pm:t.pm.map(sh)}});
+  persist();toast(`All 30 buses updated (${target})`,'ok');render();
+}
+function adminSettings(){
+  const s=store.settings,cur=seasonOf(),y=new Date().getFullYear();
+  const row=(key,label)=>`<tr><td>${label}</td>${['summer','winter'].map(se=>`<td><input type="time" id="${se}_${key}" value="${esc(s[se][key])}" style="margin:0"></td>`).join('')}</tr>`;
+  return `<div class="grid2"><div class="card"><h3>School settings</h3>
+    <label>School name<input id="sName" value="${esc(s.schoolName)}"></label>
+    <label>Reception phone (shown to bus teachers when a student is missing)<input id="sPhone" inputmode="tel" value="${esc(s.receptionPhone)}" placeholder="e.g. 98xxxxxxxx"></label>
+    <h3 style="margin-top:20px">School timings</h3>
+    <p class="muted" style="font-size:13px">Today the school is on <b>${cur==='winter'?'❄️ Winter':'☀️ Summer'}</b> timings.</p>
+    <label>Which timings to use<select id="sMode"><option value="auto" ${s.seasonMode==='auto'?'selected':''}>Automatic, by the dates below</option><option value="summer" ${s.seasonMode==='summer'?'selected':''}>Always summer</option><option value="winter" ${s.seasonMode==='winter'?'selected':''}>Always winter</option></select></label>
+    <div class="two"><label>Winter timings start <small class="muted">(dd/mm/yyyy)</small>${dateField('sWf',`${y}-${s.winterFrom}`)}</label><label>Winter timings end <small class="muted">(dd/mm/yyyy)</small>${dateField('sWt',`${y}-${s.winterTo}`)}</label></div>
+    <div class="tablewrap" style="margin-top:12px;max-height:none"><table class="tbl"><thead><tr><th></th><th>☀️ Summer</th><th>❄️ Winter</th></tr></thead><tbody>
+     ${row('start','School starts')}${row('amBy','Morning bus attendance due by')}${row('depOpen','Departure opens for bus teachers at')}${row('dismiss','Chhutti (dismissal)')}${row('pmBy','Departure attendance due by')}</tbody></table></div>
+    <label>Grace time before a bus counts as late (minutes)<input type="number" id="sGrace" min="0" max="30" value="${s.grace}"></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:500"><input type="checkbox" id="sTest" ${s.testMode?'checked':''} style="width:auto;margin-top:4px"> <span><b>Testing mode</b>: let reception record entries outside school time and on Sundays, and let bus teachers open Morning boarding and Departure at any time. Keep this off for real use.</span></label>
+    <p class="hint">Every bus has its own pickup and drop timetable under <b>Timetables</b>. Only the month and day of the winter dates are used, every year.</p>
+    <button class="btn btn-primary full" onclick="saveSettings()">Save settings</button></div>
+  <div class="card demo"><h3>Demo tools</h3><p class="muted">Fill in sample data quickly to show the app to the principal or staff.</p>
+    <button class="btn" onclick="demoMorning()">1. Fill morning attendance (all buses)</button>
+    <button class="btn" onclick="demoEarly()">2. Add 5 random early leaves</button>
+    <button class="btn" onclick="demoDeparture()">3. Fill departure and drops (2 buses with a missing child)</button>
+    <button class="btn" onclick="demoHistory()">4. Create 30 days of past data (for Insights)</button>
+    <button class="btn" onclick="demoTransport()">5. Add sample transport changes</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <button class="btn" onclick="resetToday()">Clear today's data</button>
+    <button class="btn btn-red" onclick="resetAll()">Reset everything</button>
+    </div></div>${storageCard()}`;
+}
+function saveSettings(){
+  store=load();const s=store.settings;
+  s.schoolName=val('sName')||'School';s.receptionPhone=val('sPhone');s.seasonMode=val('sMode')||'auto';
+  const wf=val('sWf'),wt=val('sWt');if(wf)s.winterFrom=wf.slice(5);if(wt)s.winterTo=wt.slice(5);
+  s.grace=Math.max(0,Math.min(30,Number(val('sGrace'))||0));
+  s.testMode=!!($('#sTest')&&$('#sTest').checked);
+  ['summer','winter'].forEach(se=>['start','amBy','depOpen','dismiss','pmBy'].forEach(k=>{const v=val(se+'_'+k);if(v)s[se][k]=v}));
+  persist();toast('Settings saved','ok');render();
+}
+function storageCard(){
+  const ks=Object.keys(store.days).sort(),real=ks.filter(k=>!store.days[k].hist),size=JSON.stringify(store).length,mb=(size/1048576).toFixed(2);
+  return`<div class="card"><h3>📦 Saved data</h3>
+  <div class="stats" style="margin:10px 0"><div class="stat"><div class="n">${ks.length}</div><div class="l">School days saved${ks.length>real.length?` (${ks.length-real.length} demo)`:''}</div></div>
+   <div class="stat"><div class="n" style="font-size:20px">${ks.length?dmy(ks[0]):'—'}</div><div class="l">Oldest day</div></div>
+   <div class="stat"><div class="n" style="font-size:20px">${ks.length?dmy(ks[ks.length-1]):'—'}</div><div class="l">Latest day</div></div>
+   <div class="stat"><div class="n">${mb} MB</div><div class="l">Space used</div></div></div>
+  ${archReady?`<div class="note green">Long-term storage is on. Every finished day moves to the browser's large storage, which has room for many years. Nothing is deleted automatically.</div>`
+   :`<div class="note amber">Long-term storage is not available in this browser, so data is kept in its small storage (about 1–3 months). Download a backup regularly.</div>`}
+  <p class="muted">Data stays on this device and in this browser only. Clearing the browser's site data deletes it, so download a backup every month. With Firebase, data will be kept on the server for years and shared by every phone.</p>
+  <div class="cbtns" style="margin-top:10px"><button class="btn btn-primary" onclick="backupAll()">⬇ Download full backup</button>
+  <label class="btn" style="margin:0;color:var(--ink)">⬆ Restore from backup<input type="file" accept=".json,application/json" onchange="restoreAll(this)" hidden></label></div></div>`;
+}
+async function saveFile(name,text){
+  if(DL){try{await DL.save({filename:name,data:text});toast('File saved','ok')}catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='rate_limited'?'A save is already open. Try again in a moment.':'This view cannot save files. Open Sakushal in the Claude app or a browser.','err')}return}
+  if(window.claude){toast('File saving is still loading. Try again in a moment.','warn');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function backupAll(){store=load();saveFile(`sakushal-backup-${dmy(dKey()).replace(/\//g,'-')}.json`,JSON.stringify({app:'Sakushal',version:1,savedAt:new Date().toISOString(),data:store}))}
+function restoreAll(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  const rd=new FileReader();rd.onload=()=>{
+    let j;try{j=JSON.parse(rd.result)}catch(e){toast('This file is not a Sakushal backup.','err');return}
+    const data=j&&j.app==='Sakushal'&&j.data;if(!data||!data.settings||!data.days){toast('This file is not a Sakushal backup.','err');return}
+    const n=Object.keys(data.days).length;
+    askConfirm(`Replace all data on this device with the backup from ${dmy(String(j.savedAt).slice(0,10))} (${n} school days)?`,'Restore backup',true,()=>{
+      archClear();store=fix(data);persist();rebuild();toast(`Backup restored: ${n} school days.`,'ok');render()});
+  };rd.readAsText(f);
+}
+function seedDemo(){try{demoEarly();demoHistory();demoTransport()}catch(e){}aTab='dash'}
+function freshDemo(){askConfirm('Start a fresh demo? Everything you entered on this device is cleared.','Start fresh',true,()=>{archClear();store=blank();persist();rebuild();seedDemo();setSession(null);$('#toasts').innerHTML='';render();window.scrollTo(0,0);toast('Fresh demo is ready.','ok')})}
+function demoMorning(){
+  mutate(d=>{BUSES.forEach(b=>{const tt=TT(b.no),off=Math.floor(Math.random()*7)-2+(Math.random()<.15?9:0);
+    d.stopT[b.no]={};b.stops.forEach((_,i)=>d.stopT[b.no][i]=hm(toMin(tt.am[i])+off));
+    BY_BUS[b.no].forEach(s=>{d.am[s.id]={s:Math.random()<.95?'P':'A',t:d.stopT[b.no][s.stop],by:b.teacher}});
+    const arr=toMin(tt.arrive)+off;d.arrive[b.no]={t:hm(arr),by:b.teacher};
+    d.amSub[b.no]={t:hm(arr+2+Math.floor(Math.random()*4)),by:b.teacher,sub:false}});
+    addLog(d,'Demo: morning attendance filled for all 30 buses')});
+  toast('Morning attendance filled','ok');render();
+}
+function demoEarly(){
+  let n=0;
+  mutate(d=>{
+    let pool=STUDENTS.filter(s=>!d.early[s.id]&&!d.nobus[s.id]&&amStatus(s,d)!=='absent');
+    for(let i=0;i<5&&pool.length;i++){
+      const s=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+      const rel=rnd(['Father','Mother','Father','Grandparent','Uncle / Aunt']);
+      const first=rel==='Mother'?rnd(GIRLS):rnd(BOYS);
+      const st=toMin(S().start),en=Math.min(toMin(S().dismiss),toMin(nowHM())),hi=en>st+5?en:toMin(S().dismiss);
+      const tm=hm(st+5+Math.floor(Math.random()*Math.max(1,hi-st-5)));
+      const e={ts:Date.now()-i*60000,time:tm,reason:rnd(EARLY_REASONS.slice(0,4)),by:first+' '+s.name.split(' ').pop(),rel,phone:s.phone,note:'',at:nowHM(),enteredBy:'Reception desk'};
+      d.early[s.id]=e;n++;
+      addLog(d,`${s.name} (${clsLabel(s)}, ${busLabel(s.bus)}) left early at ${t12(e.time)} — ${e.reason}, with ${e.by} (${e.rel})`,'early');
+    }
+  });
+  toast(`${n} early leaves added`,'ok');render();
+}
+function demoDeparture(){
+  mutate(d=>{
+    const bad=new Set();while(bad.size<2)bad.add(1+Math.floor(Math.random()*30));
+    BUSES.forEach(b=>{
+      const tt=TT(b.no),t=toMin(tt.leave)+Math.floor(Math.random()*5)-1+(Math.random()<.15?10:0);
+      const exp=busRoster(b.no,d).filter(({s})=>pmCategory(s,d)==='expected').map(r=>r.s);
+      const skip=bad.has(b.no)&&exp.length?exp[Math.floor(Math.random()*exp.length)].id:null;
+      exp.forEach(s=>{if(s.id!==skip)d.pm[s.id]={t:hm(t-1-Math.floor(Math.random()*6)),by:b.teacher}});
+      d.pmSub[b.no]={time:hm(t),missing:skip?[skip]:[],by:b.teacher};
+      if(skip)addLog(d,`${busLabel(b.no)} departed with 1 missing: ${BY_ID[skip].name}`,'alert');
+      let dl=t-toMin(tt.leave);d.dropT[b.no]={};
+      dropOrder(b.no,tt).forEach(i=>{dl+=Math.random()<.4?1:0;d.dropT[b.no][i]=hm(toMin(tt.pm[i])+dl)});
+    });
+    addLog(d,'Demo: departure and drops filled for all buses');
+  });
+  toast('Departure and drops filled','ok');render();
+}
+function resetToday(){askConfirm("Clear all of today's attendance and entries?","Clear today",true,doResetToday)}
+function doResetToday(){store=load();delete store.days[dKey()];persist();toast("Today's data cleared");render()}
+function resetAll(){askConfirm('Reset everything, including settings, timetables and past days?','Reset everything',true,doResetAll)}
+function doResetAll(){archClear();store=blank();persist();rebuild();toast('Everything reset');render()}
+
+
+/* ================= transport changes (permanent) ================= */
+let trTab='start',trQ='',trSel=null,trNew=false;
+const STOP_REASONS=['Own vehicle (parents drop)','Left the school','Walks / cycles to school','Other'];
+function seatsOn(bus,k,excludeSid){const a=assignAt(k);let n=0;for(const id in a)if(a[id].bus===bus&&id!==excludeSid)n++;return n}
+function stopName(bus,i){return bus?BUSES[bus-1].stops[i]||'':''}
+function whereText(x){return x&&x.bus?`${busLabel(x.bus)} · ${stopName(x.bus,x.stop)}`:'Own vehicle'}
+function changeText(c){
+  if(c.type==='start')return`<b>Starts bus</b> · ${esc(whereText(c))}`;
+  if(c.type==='stop')return`<b>Stops bus</b> · was ${esc(whereText(c.prev))}`;
+  return c.prev&&c.prev.bus===c.bus?`<b>Stop changes</b> · ${busLabel(c.bus)}: ${esc(stopName(c.bus,c.prev.stop))} → ${esc(stopName(c.bus,c.stop))}`
+    :`<b>Bus changes</b> · ${esc(whereText(c.prev))} → ${esc(whereText(c))}`;
+}
+function adminTransport(){
+  const tabs=[['start','Start bus service'],['move','Change bus or stop'],['stop','Stop bus service']];
+  const help={start:'For a student who used to come in their own vehicle and now wants the bus. For a new admission, use the New admissions tab.',move:'Moves a student to another bus or another stop from a chosen date. For today only, use Reception → "Change bus today".',stop:'For a student who will come in their own vehicle, walks, or has left the school. For today only, use Reception → "Not by bus today".'};
+  return `<div class="card"><div class="subtabs">${tabs.map(([k,l])=>`<button class="${trTab===k?'on':''}" onclick="trTab='${k}';trSel=null;trNew=false;trQ='';render()">${l}</button>`).join('')}</div>
+   <p class="hint" style="margin-bottom:0">${help[trTab]}</p></div>
+  <div class="grid2"><div class="card"><h3>1. Find student</h3>
+    <input id="trq" class="input" placeholder="Name, admission no. or class (e.g. 5-B or 12 Science)" value="${esc(trQ)}" oninput="trQ=this.value;$('#trres').innerHTML=trResults()" autocomplete="off">
+    <div id="trres" class="results">${trResults()}</div>
+    ${trTab==='start'?`<button class="btn full" onclick="setATab('admissions')">+ New admission (opens the New admissions tab)</button>`:''}</div>
+  <div class="card" id="trform">${trForm()}</div></div>
+  ${trRegister()}${trSeats()}`;
+}
+function trPool(){return trTab==='start'?ALL.filter(s=>!s.bus):STUDENTS}
+function trResults(){
+  const q=trQ.trim().toLowerCase();
+  if(q.length<2)return`<p class="hint">${trTab==='start'?'Search students who come without the bus today. ':''}Type at least 2 letters, an admission number or a class.</p>`;
+  const cm=clsQuery(q);
+  const list=trPool().filter(s=>cm?cm(s):(s.name.toLowerCase().includes(q)||s.adm.startsWith(q))).slice(0,40);
+  if(!list.length)return`<p class="hint">No student found.${trTab==='start'?' For a new admission use the New admissions tab.':''}</p>`;
+  return `<div class="list">${list.map(s=>`<button class="row ${trSel===s.id?'sel':''}" onclick="trSel='${s.id}';trNew=false;render()"><span class="who"><b>${esc(s.name)}</b><small>Class ${clsLabel(s)} · Adm ${s.adm} · ${esc(whereText(s))}</small></span></button>`).join('')}</div>`;
+}
+function busOptions(sel){const k=dKey();return BUSES.map(b=>{const n=BY_BUS[b.no].length;return`<option value="${b.no}" ${b.no===sel?'selected':''}>${busLabel(b.no)} — ${esc(b.route)} (${n}/${b.cap} seats)</option>`}).join('')}
+function stopOptions(bus,sel){return BUSES[bus-1].stops.map((st,i)=>`<option value="${i}" ${i===sel?'selected':''}>${i+1}. ${esc(st)}</option>`).join('')}
+function trForm(){
+  const title={start:'2. Start bus service',move:'2. New bus or stop',stop:'2. Stop bus service'}[trTab];
+  const s=trSel&&BY_ID[trSel];
+  if(!s&&!trNew)return`<h3>${title}</h3><p class="muted">Select a student from the list${trTab==='start'?', or add a new admission':''}.</p>`;
+  const pend=s?(store.tchanges||[]).filter(c=>c.sid===s.id&&c.from>dKey()):[];
+  let h=`<h3>${title}</h3>`;
+  if(s)h+=`<div class="stu"><b>${esc(s.name)}</b><div class="sm">Class ${clsLabel(s)} · Adm ${s.adm}</div><div class="sm">${parentLine(s)}</div><div class="sm">Now: <b>${esc(whereText(s))}</b></div></div>`;
+  if(pend.length)h+=`<div class="note amber" style="margin-top:8px">Already scheduled: ${pend.map(c=>`${shortDate(c.from)}: ${changeText(c)}`).join('<br>')}</div>`;
+  if(trNew){const next=Math.max(...ALL.map(x=>Number(x.adm)))+1;
+    h+=`<div class="note blue">New admission</div>
+    <label>Student name *<input id="nName" placeholder="e.g. Riya Sharma"></label>
+    <div class="trsplit"><label>Admission no. *<input id="nAdm" value="${next}" inputmode="numeric"></label><label>Parent phone *<input id="nPhone" inputmode="tel" placeholder="10 digits"></label></div>
+    <label>Parent name *<input id="nParent" placeholder="e.g. Mr. Ramesh Sharma"></label>
+    ${classFields()}`}
+  if(trTab==='stop'){
+    h+=`<label>Reason<select id="trReason">${opts(STOP_REASONS)}</select></label>`;
+  }else{
+    const bus=trTab==='move'?s.bus:1;
+    h+=`<label>Bus<select id="trBus" onchange="trBusChanged()">${busOptions(bus)}</select></label>
+    <label>Stop<select id="trStop">${stopOptions(bus,trTab==='move'?s.stop:0)}</select></label>`;
+  }
+  h+=`<div class="trsplit"><label>From date<div class="sysbox">${sysStamp('date')}</div></label><label>Note<input id="trNote" placeholder="optional"></label></div>
+  <p class="hint">The change applies from today. The date is taken from the system and cannot be changed.</p>
+  <div id="trSeat">${trTab==='stop'?'':seatHTML()}</div>
+  <button class="btn btn-yellow full" onclick="saveTransport()">${{start:'Start bus service',move:'Save bus change',stop:'Stop bus service'}[trTab]}</button>`;
+  return h;
+}
+function trBusChanged(){const b=Number(val('trBus'));$('#trStop').innerHTML=stopOptions(b,0);trSeatInfo()}
+function trSeatInfo(){const el=$('#trSeat');if(el&&trTab!=='stop')el.innerHTML=seatHTML()}
+function seatHTML(){
+  const bEl=$('#trBus'),bus=bEl?Number(bEl.value):(trTab==='move'&&trSel?BY_ID[trSel].bus:1),kv=val('trFrom'),k=kv&&kv>=dKey()?kv:dKey(),b=BUSES[bus-1];
+  const already=trSel&&assignAt(k)[trSel]&&assignAt(k)[trSel].bus===bus;
+  const n=seatsOn(bus,k,trSel||'')+(already?0:0),after=n+1,free=b.cap-after;
+  if(after>b.cap)return`<div class="note red" style="margin-top:12px"><b>${busLabel(bus)} is full.</b> On ${shortDate(k)} it will have ${n} of ${b.cap} seats taken. Saving will put it over capacity.</div>`;
+  return`<div class="note ${free<=2?'amber':'green'}" style="margin-top:12px">${busLabel(bus)} on ${shortDate(k)}: ${after} of ${b.cap} seats taken after this change, ${free} free.</div>`;
+}
+function trMaxDate(){const x=new Date();x.setDate(x.getDate()+30);return dKey(x)}
+function saveTransport(){
+  const k=dKey(); // system date only
+  let s=trSel&&BY_ID[trSel],newRec=null;
+  if(trNew){
+    const name=val('nName'),adm=val('nAdm');
+    if(!name){toast("Please type the student's name",'err');$('#nName').focus();return}
+    if(!/^\d+$/.test(adm)){toast('Admission no. must be a number','err');return}
+    if(ALL.some(x=>x.adm===adm)){toast(`Admission no. ${adm} is already used`,'err');return}
+    const par=val('nParent');if(!par){toast("Please type the parent's name",'err');$('#nParent').focus();return}
+    const ph=val('nPhone').replace(/\s/g,'');if(!/^[6-9]\d{9}$/.test(ph)){toast('Parent mobile should be a 10-digit number','err');$('#nPhone').focus();return}
+    const cl=Number(val('nCls')),cx=cl>=11?{sec:'',stream:val('nStream'),medium:val('nMed')}:{sec:val('nSec')};
+    newRec={id:'N'+adm,adm,name,parent:par,cls:cl,...cx,phone:ph,addedOn:dKey(),admittedOn:admDate||dKey()};
+  }else if(!s){toast('Select a student first','err');return}
+  const sid=newRec?newRec.id:s.id,prevMap=newRec?null:assignAt(k)[sid],prev=prevMap?{bus:prevMap.bus,stop:prevMap.stop}:{bus:0,stop:0};
+  const c={id:'T'+Date.now(),sid,type:trTab,from:k,note:val('trNote'),at:new Date().toISOString(),by:(session&&session.by)||'Admin',prev};
+  if(trTab==='stop'){if(!prev.bus){toast('This student has no bus on that date','err');return}c.reason=val('trReason');c.bus=0;c.stop=0}
+  else{c.bus=Number(val('trBus'));c.stop=Number(val('trStop'));
+    if(trTab==='move'&&prev.bus===c.bus&&prev.stop===c.stop){toast('Choose a different bus or stop','err');return}
+    if(trTab==='start'&&prev.bus){toast(`This student already has ${busLabel(prev.bus)} on that date`,'err');return}}
+  const go=()=>{
+    store=load();if(newRec)store.newStudents.push(newRec);store.tchanges.push(c);
+    const nm=newRec?newRec.name:s.name,cl=newRec?clsLabel(newRec):clsLabel(s);
+    addLog(day(),`Transport change from ${shortDate(k)}: ${nm} (${cl}) — ${changeText(c).replace(/<[^>]+>/g,'')}`);
+    persist();rebuild();
+    toast(`Saved. ${c.from>dKey()?'It starts on '+shortDate(c.from)+'.':'It applies from today.'}`,'ok');
+    trSel=null;trNew=false;trQ='';render();
+  };
+  if(c.bus){const n=seatsOn(c.bus,k,sid);if(n+1>BUSES[c.bus-1].cap){askConfirm(`${busLabel(c.bus)} will be over capacity (${n+1} of ${BUSES[c.bus-1].cap} seats). Save anyway?`,'Save anyway',true,go);return}}
+  go();
+}
+function trRegister(){
+  const list=(store.tchanges||[]).slice().sort((x,y)=>y.from.localeCompare(x.from)||y.at.localeCompare(x.at)),t=dKey();
+  if(!list.length)return`<div class="card"><h3>Change register</h3><p class="muted">No permanent transport changes yet. Every change you save appears here with its date.</p></div>`;
+  return`<div class="card"><div class="mhead"><h3>Change register (${list.length})</h3><button class="btn sm" onclick="csvTransport()">⬇ Excel</button></div>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>From</th><th>Student</th><th>Change</th><th>Reason / note</th><th>Status</th><th>Entered by</th><th></th></tr></thead><tbody>
+  ${list.map(c=>{const s=BY_ID[c.sid]||{name:'(removed)',adm:'',cls:'',sec:''};
+    return`<tr><td>${shortDate(c.from)}</td><td>${esc(s.name)}${s.isNew?' <span class="chip blue">new</span>':''}<br><small class="muted">Adm ${s.adm} · ${s.cls?clsLabel(s):''}</small></td><td>${changeText(c)}</td><td>${esc([c.reason,c.note].filter(Boolean).join(' · '))||'—'}</td>
+    <td>${c.from>t?`<span class="chip amber">Scheduled</span>`:`<span class="chip green">Active</span>`}</td><td>${esc(c.by)}<br><small class="muted">${new Date(c.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</small></td>
+    <td><button class="btn sm" onclick="delTransport('${c.id}')">Delete</button></td></tr>`}).join('')}</tbody></table></div>
+  <p class="hint">Deleting a change puts the student back on the bus they had without it. A new admission whose only change is deleted is removed from the list.</p></div>`;
+}
+function delTransport(id){askConfirm('Delete this transport change?','Delete change',true,()=>{
+  store=load();const c=store.tchanges.find(x=>x.id===id);store.tchanges=store.tchanges.filter(x=>x.id!==id);
+  if(c&&!store.tchanges.some(x=>x.sid===c.sid))store.newStudents=store.newStudents.filter(n=>n.id!==c.sid);
+  persist();rebuild();toast('Change deleted');render()})}
+function trSeats(){
+  const t=dKey(),fut=(store.tchanges||[]).filter(c=>c.from>t);
+  return`<div class="card"><h3>Seats by bus (today)</h3><div class="tablewrap" style="max-height:none"><table class="tbl"><thead><tr><th>Bus</th><th>Route</th><th class="num">Seats</th><th class="num">Students</th><th class="num">Free</th></tr></thead><tbody>
+  ${BUSES.map(b=>{const n=BY_BUS[b.no].length,f=b.cap-n,inn=fut.filter(c=>c.bus===b.no&&(!c.prev||c.prev.bus!==b.no)).length,out=fut.filter(c=>c.prev&&c.prev.bus===b.no&&c.bus!==b.no).length;
+    return`<tr><td><b>${busLabel(b.no)}</b></td><td>${esc(b.route)}</td><td class="num">${b.cap}</td><td class="num">${n}</td><td class="num"><span class="chip ${f<0?'red':f<=2?'amber':'green'}">${f}</span></td></tr>`}).join('')}</tbody></table></div></div>`;
+}
+function csvTransport(){downloadCSV('transport-changes.csv',[['From','Adm no','Name','Class','Change','Old bus','Old stop','New bus','New stop','Reason','Note','Status','Entered by','Entered on'],
+  ...(store.tchanges||[]).slice().sort((x,y)=>x.from.localeCompare(y.from)).map(c=>{const s=BY_ID[c.sid]||{};return[dmy(c.from),s.adm,s.name,(s.cls?clsLabel(s):''),{start:'Start bus',move:'Change bus/stop',stop:'Stop bus'}[c.type],c.prev&&c.prev.bus?busLabel(c.prev.bus):'',c.prev?stopName(c.prev.bus,c.prev.stop):'',c.bus?busLabel(c.bus):'Own vehicle',stopName(c.bus,c.stop),c.reason||'',c.note||'',c.from>dKey()?'Scheduled':'Active',c.by,dmy(c.at.slice(0,10))]})])}
+function busChangesCard(no){
+  const t=dKey(),w=new Date();w.setDate(w.getDate()-6);const wk=dKey(w);
+  const list=(store.tchanges||[]).filter(c=>c.from>=wk&&(c.bus===no||(c.prev&&c.prev.bus===no))).sort((x,y)=>x.from.localeCompare(y.from));
+  if(!list.length)return'';
+  return`<div class="note blue"><b>Changes in your bus</b>${list.map(c=>{const s=BY_ID[c.sid];if(!s)return'';
+    const when=c.from>t?`From ${shortDate(c.from)}`:c.from===t?'From today':`Since ${shortDate(c.from)}`;
+    let what;
+    if(c.bus===no&&(!c.prev||c.prev.bus!==no))what=`joins your bus at <b>${esc(stopName(no,c.stop))}</b>`;
+    else if(c.bus===no)what=`new stop: <b>${esc(stopName(no,c.stop))}</b>`;
+    else what=c.bus?`moves to <b>${busLabel(c.bus)}</b>`:`stops the bus (${esc(c.reason||'own vehicle')})`;
+    return`<div style="margin-top:4px">${when}: <b>${esc(s.name)}</b> (${clsLabel(s)}) ${what}</div>`}).join('')}</div>`;
+}
+function demoTransport(){
+  store=load();const t=new Date(),nx=new Date(t);nx.setDate(t.getDate()+((8-t.getDay())%7||7));
+  const first=new Date(t.getFullYear(),t.getMonth()+1,1),adm=String(Math.max(...ALL.map(x=>Number(x.adm)))+1),by='Admin',now=()=>new Date().toISOString();
+  const a=assignAt(dKey()),s7=BY_BUS[7][3],s5=BY_BUS[5][2],s12=BY_BUS[12][1];
+  store.newStudents.push({id:'N'+adm,adm,name:'Riya Sharma',parent:'Mr. Sunil Sharma',cls:5,sec:'B',phone:'9829012345',addedOn:dKey(),admittedOn:dKey()});
+  store.tchanges.push({id:'T1'+Date.now(),sid:'N'+adm,type:'start',bus:3,stop:2,from:dKey(),note:'New admission',at:now(),by,prev:{bus:0,stop:0}});
+  store.tchanges.push({id:'T2'+Date.now(),sid:s7.id,type:'move',bus:2,stop:1,from:dKey(),note:'Family shifted to Chirawa',at:now(),by,prev:{...a[s7.id]}});
+  store.tchanges.push({id:'T3'+Date.now(),sid:s5.id,type:'stop',bus:0,stop:0,reason:STOP_REASONS[0],from:dKey(),note:'',at:now(),by,prev:{...a[s5.id]}});
+  store.tchanges.push({id:'T4'+Date.now(),sid:s12.id,type:'move',bus:12,stop:(s12.stop+2)%BUSES[11].stops.length,from:dKey(),note:'New house',at:now(),by,prev:{...a[s12.id]}});
+  persist();rebuild();toast('4 sample transport changes added','ok');aTab='transport';render();window.scrollTo(0,0);
+}
+
+/* ================= new admissions ================= */
+function classFields(){
+  return`<div class="trsplit"><label>Class<select id="nCls" onchange="clsToggle()">${Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
+  <label id="secBox">Section<select id="nSec">${SECTIONS.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+  <div class="trsplit" id="strBox" hidden><label>Stream<select id="nStream">${STREAMS.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Medium<select id="nMed">${MEDIUMS.map(x=>`<option>${x}</option>`).join('')}</select></label></div>`;
+}
+function clsToggle(){const c=Number(val('nCls')),hi=c>=11;$('#secBox').hidden=hi;$('#strBox').hidden=!hi}
+let admDate=null;
+function sessionStart(){const t=new Date(),y=t.getMonth()>=3?t.getFullYear():t.getFullYear()-1;return y+'-04-01'}
+const admOn=n=>n.admittedOn||n.addedOn;
+function adminAdmissions(){
+  const next=Math.max(...ALL.map(x=>Number(x.adm)))+1;
+  return`<div class="grid2"><div class="card"><h3>New admission</h3>
+   <p class="hint" style="margin:0 0 4px">Adds a newly admitted student and starts their bus service.</p>
+   <label>Student name *<input id="nName" placeholder="e.g. Riya Sharma"></label>
+   <div class="trsplit"><label>Admission no. *<input id="nAdm" value="${next}" inputmode="numeric"></label><label>Admission date<div class="sysbox">${sysStamp('date')}</div></label></div>
+   ${classFields()}
+   <div class="trsplit"><label>Parent name *<input id="nParent" placeholder="e.g. Mr. Ramesh Sharma"></label><label>Parent mobile *<input id="nPhone" inputmode="tel" maxlength="10" placeholder="10 digits"></label></div>
+   <p class="hint">The admission date is today's date from the system. It cannot be changed.</p></div>
+  <div class="card"><h3>Bus service</h3>
+   <label>Bus<select id="trBus" onchange="$('#trStop').innerHTML=stopOptions(Number(this.value),0);admSeat()">${busOptions(1)}</select></label>
+   <label>Stop<select id="trStop">${stopOptions(1,0)}</select></label>
+   <div class="trsplit"><label>Bus from date<div class="sysbox">${sysStamp('date')}</div></label><label>Note<input id="trNote" placeholder="optional"></label></div>
+   <p class="hint">Bus service starts today.</p>
+   <div id="trSeat"></div>
+   <button class="btn btn-yellow full" onclick="saveAdmission()">Save new admission</button></div></div>
+  ${admissionsList()}`;
+}
+function admSeat(){const el=$('#trSeat');if(!el)return;const t=trSel,tt=trTab;trSel=null;trTab='start';el.innerHTML=seatHTML();trSel=t;trTab=tt}
+function saveAdmission(){
+  const ad=dKey(); // system date only
+  const pt=trTab;trTab='start';trNew=true;trSel=null;admDate=ad;
+  try{saveTransport()}finally{admDate=null;trNew=false;trTab=pt}
+}
+function admissionsList(){
+  const t=dKey(),list=(store.newStudents||[]).map(n=>({n:BY_ID[n.id]||n,c:(store.tchanges||[]).filter(c=>c.sid===n.id).sort((a,b)=>a.from.localeCompare(b.from)).slice(-1)[0]}))
+    .sort((a,b)=>admOn(b.n).localeCompare(admOn(a.n))||b.n.adm.localeCompare(a.n.adm));
+  if(!list.length)return`<div class="card"><h3>New admissions</h3><p class="muted">No new admissions added yet. Each one you save appears here with its admission date.</p></div>`;
+  return`<div class="card"><div class="mhead"><h3>New admissions (${list.length})</h3><button class="btn sm" onclick="csvAdmissions()">⬇ Excel</button></div>
+  <p class="hint">Latest admission first.</p>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>Admission date</th><th>Adm no.</th><th>Student</th><th>Class</th><th>Parent</th><th>Bus and stop</th><th>Bus from</th><th>Status</th><th>Entered by</th></tr></thead><tbody>
+  ${list.map(({n,c})=>`<tr><td><b>${shortDate(admOn(n))}</b></td><td>${esc(n.adm)}</td><td>${esc(n.name)}</td><td>${clsLabel(n)}</td><td>${esc(n.parent||'—')}<br><small class="muted">${esc(n.phone||'')}</small></td>
+   <td>${c&&c.bus?esc(whereText(c)):'Own vehicle'}</td><td>${c?shortDate(c.from):'—'}</td>
+   <td>${!c?'<span class="chip">No bus</span>':c.type==='stop'?`<span class="chip">Bus stopped</span>`:c.from>t?'<span class="chip amber">Bus starts later</span>':'<span class="chip green">On bus</span>'}</td>
+   <td>${esc(c?c.by:'')}</td></tr>`).join('')}</tbody></table></div>
+  <p class="hint">To remove a wrong admission, delete its "Starts bus" line in Transport changes → Change register.</p></div>`;
+}
+function csvAdmissions(){downloadCSV('new-admissions.csv',[['Admission date','Adm no','Name','Class','Parent name','Parent mobile','Bus','Stop','Bus from','Entered by'],
+  ...(store.newStudents||[]).map(n=>{const c=(store.tchanges||[]).filter(x=>x.sid===n.id).slice(-1)[0];return[dmy(admOn(n)),n.adm,n.name,clsLabel(n),n.parent||'',n.phone,c&&c.bus?busLabel(c.bus):'',c?stopName(c.bus,c.stop):'',c?dmy(c.from):'',c?c.by:'']})])}
+
+/* ================= insights ================= */
+let iTab='early',iDays=30,iMin=3;
+function rangeKeys(n){const out=[];for(let b=0;b<n;b++){const dt=new Date();dt.setDate(dt.getDate()-b);const k=dKey(dt);if(store.days[k])out.push(k)}return out}
+function schoolKeys(n){return rangeKeys(n).filter(k=>Object.keys(store.days[k].amSub||{}).length)}
+const mode=arr=>{const c={};arr.forEach(x=>c[x]=(c[x]||0)+1);return(Object.entries(c).sort((a,b)=>b[1]-a[1])[0]||[''])[0]};
+const shortDate=k=>dmy(k);
+const mins=x=>(x>0?'+':'')+Math.round(x)+' min';
+function adminInsights(){
+  const subs=[['early','Frequent early leaves'],['punct','Bus punctuality'],['comp','Teacher compliance']];
+  const days=schoolKeys(iDays);
+  let h=`<div class="card"><div class="mhead"><div class="subtabs">${subs.map(([k,l])=>`<button class="${iTab===k?'on':''}" onclick="iTab='${k}';render()">${l}</button>`).join('')}</div>
+  <select style="max-width:170px;margin:0" onchange="iDays=Number(this.value);render()">${[[7,'Last 7 days'],[30,'Last 30 days'],[90,'Last 90 days']].map(([v,l])=>`<option value="${v}" ${iDays===v?'selected':''}>${l}</option>`).join('')}</select></div>
+  <p class="hint" style="margin-bottom:0">${days.length} school day${days.length===1?'':'s'} with data in this period.${days.length<3?' For a demo, use Settings &amp; demo → "Create 30 days of past data".':''}</p></div>`;
+  return h+(iTab==='early'?insEarly():iTab==='punct'?insPunct(days):insComp(days));
+}
+/* --- 10. frequent early leaves --- */
+function earlyData(){
+  const map={},reasons={};let total=0;
+  rangeKeys(iDays).forEach(k=>Object.entries(store.days[k].early||{}).forEach(([id,e])=>{if(!BY_ID[id])return;total++;reasons[e.reason]=(reasons[e.reason]||0)+1;(map[id]=map[id]||[]).push(Object.assign({k},e))}));
+  const rows=Object.entries(map).map(([id,list])=>({s:BY_ID[id],list:list.sort((a,b)=>b.k.localeCompare(a.k))})).sort((a,b)=>b.list.length-a.list.length||a.s.name.localeCompare(b.s.name));
+  return{total,reasons,rows};
+}
+function insEarly(){
+  const{total,reasons,rows}=earlyData(),freq=rows.filter(r=>r.list.length>=iMin);
+  const rs=Object.entries(reasons).sort((a,b)=>b[1]-a[1]),mx=rs.length?rs[0][1]:1;
+  return `<div class="stats"><div class="stat amber"><div class="n">${total}</div><div class="l">Early leaves in this period</div></div>
+   <div class="stat"><div class="n">${rows.length}</div><div class="l">Different students</div></div>
+   <div class="stat red"><div class="n">${freq.length}</div><div class="l">Students who left early ${iMin}+ times</div></div></div>
+  <div class="dashgrid"><div class="card"><div class="mhead"><h3>Students who leave early often</h3>
+   <span style="display:flex;gap:8px;align-items:center"><select style="margin:0;width:auto" onchange="iMin=Number(this.value);render()">${[2,3,4,5].map(v=>`<option value="${v}" ${iMin===v?'selected':''}>${v}+ times</option>`).join('')}</select><button class="btn sm" onclick="csvEarlyFreq()">⬇ Excel</button></span></div>
+   ${freq.length?`<div class="tablewrap"><table class="tbl"><thead><tr><th>Student</th><th>Class</th><th>Bus</th><th class="num">Times</th><th>Last time</th><th>Usual reason</th><th>Usually with</th></tr></thead><tbody>
+   ${freq.map(r=>`<tr class="click" onclick="earlyHist('${r.s.id}')"><td><b>${esc(r.s.name)}</b><br><small class="muted">Adm ${r.s.adm}</small></td><td>${clsLabel(r.s)}</td><td>${busLabel(r.s.bus)}</td><td class="num"><span class="chip ${r.list.length>=iMin+2?'red':'amber'}">${r.list.length}</span></td><td>${shortDate(r.list[0].k)}</td><td>${esc(mode(r.list.map(x=>x.reason)))}</td><td>${esc(mode(r.list.map(x=>x.by+' ('+x.rel+')')))}</td></tr>`).join('')}
+   </tbody></table></div><p class="hint">Tap a student to see every date. This list can go to class teachers or the counsellor.</p>`:`<p class="muted">No student left early ${iMin} or more times in this period.</p>`}</div>
+  <div class="card"><h3>Reasons given</h3>${rs.length?rs.map(([r,n])=>`<div class="bar"><span class="bl">${esc(r)}</span><span class="bt"><i style="width:${Math.round(n/mx*100)}%"></i></span><span class="bn">${n}</span></div>`).join(''):'<p class="muted">No data yet.</p>'}</div></div>`;
+}
+function earlyHist(id){
+  const r=earlyData().rows.find(x=>x.s.id===id);if(!r)return;
+  openModal(`<div class="mhead"><div><h3>${esc(r.s.name)} · Class ${clsLabel(r.s)}</h3><p class="muted">${r.list.length} early leaves in the last ${iDays} days · ${busLabel(r.s.bus)} · Parent ${esc(r.s.phone)}</p></div><button class="btn sm" onclick="closeModal()">Close</button></div>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>Date</th><th>Time</th><th>Reason</th><th>Picked up by</th><th>Entered by</th></tr></thead><tbody>
+  ${r.list.map(e=>`<tr><td>${shortDate(e.k)}</td><td>${t12(e.time)}</td><td>${esc(e.reason)}</td><td>${esc(e.by)} (${esc(e.rel)})</td><td>${esc(e.enteredBy||'')}</td></tr>`).join('')}</tbody></table></div>`,true);
+}
+function csvEarlyFreq(){const{rows}=earlyData();downloadCSV(`frequent-early-leaves-last-${iDays}-days.csv`,[['Adm no','Name','Class','Bus','Times','Dates','Usual reason','Usually picked up by'],...rows.filter(r=>r.list.length>=iMin).map(r=>[r.s.adm,r.s.name,clsLabel(r.s),busLabel(r.s.bus),r.list.length,r.list.map(x=>dmy(x.k)).join(' | '),mode(r.list.map(x=>x.reason)),mode(r.list.map(x=>x.by+' ('+x.rel+')'))])])}
+/* --- 11. bus punctuality --- */
+let pTab='am';
+function punctData(days,mode){
+  mode=mode||pTab;const g=store.settings.grace;
+  return BUSES.map(b=>{
+    let n=0,late=0,sumA=0,sumD=0,sumL=0,nL=0;const sd=b.stops.map(()=>({sum:0,n:0,late:0}));
+    days.forEach(k=>{const d=store.days[k],tt=TT(b.no,k);
+      if(mode==='am'){
+        const a=(d.arrive||{})[b.no]||d.amSub[b.no];if(!a)return;
+        const dl=toMin(a.t)-toMin(tt.arrive);n++;sumA+=toMin(a.t);sumD+=dl;if(dl>g)late++;
+        const st=(d.stopT||{})[b.no]||{};tt.am.forEach((sc,i)=>{if(st[i]){const x=toMin(st[i])-toMin(sc);sd[i].sum+=x;sd[i].n++;if(x>g)sd[i].late++}});
+      }else{
+        const p=d.pmSub[b.no],dt=(d.dropT||{})[b.no]||{},li=dropOrder(b.no,tt).slice(-1)[0];
+        if(p){sumL+=toMin(p.time)-toMin(tt.leave);nL++}
+        if(!dt[li])return;
+        const dl=toMin(dt[li])-toMin(tt.pm[li]);n++;sumA+=toMin(dt[li]);sumD+=dl;if(dl>g)late++;
+        tt.pm.forEach((sc,i)=>{if(dt[i]){const x=toMin(dt[i])-toMin(sc);sd[i].sum+=x;sd[i].n++;if(x>g)sd[i].late++}});
+      }
+    });
+    const avg=sd.map(x=>x.n?x.sum/x.n:null),order=mode==='am'?b.stops.map((_,i)=>i):dropOrder(b.no);
+    let worst=-1,wv=0,prev=mode==='pm'&&nL?sumL/nL:0;
+    order.forEach(i=>{const v=avg[i];if(v==null)return;if(v-prev>wv){wv=v-prev;worst=i}prev=v});
+    return{b,n,late,avgA:n?Math.round(sumA/n):null,avgD:n?sumD/n:null,avgLeave:nL?sumL/nL:null,sd,avg,worst,wv,order};
+  }).sort((x,y)=>y.late-x.late||(y.avgD||0)-(x.avgD||0));
+}
+function insPunct(days){
+  const rows=punctData(days),g=store.settings.grace,am=pTab==='am';
+  return `<div class="subtabs" style="margin-bottom:12px"><button class="${am?'on':''}" onclick="pTab='am';render()">🌅 Morning: reaching school</button><button class="${!am?'on':''}" onclick="pTab='pm';render()">🏠 Afternoon: reaching last stop</button></div>
+  <div class="stats"><div class="stat"><div class="n">${g} min</div><div class="l">Grace time. Each bus is compared with its own timetable.</div></div>
+   <div class="stat red"><div class="n">${rows.filter(r=>r.late).length}</div><div class="l">Buses late at least once</div></div>
+   <div class="stat amber"><div class="n">${rows.reduce((a,r)=>a+r.late,0)}</div><div class="l">Late ${am?'arrivals at school':'arrivals at the last stop'}</div></div></div>
+  <div class="card"><div class="mhead"><h3>${am?'Morning':'Afternoon'} punctuality, latest buses first</h3><button class="btn sm" onclick="csvPunct()">⬇ Excel</button></div>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>Bus</th><th>Route</th><th>Driver</th><th class="num">Days</th>${am?'':'<th class="num">Leaves school</th>'}<th>Scheduled ${am?'at school':'at last stop'}</th><th>Avg actual</th><th class="num">Late days</th><th class="num">Avg delay</th><th>Delay builds up at</th></tr></thead><tbody>
+  ${rows.map(r=>{const tt=TT(r.b.no),sch=am?tt.arrive:tt.pm[r.order[r.order.length-1]];
+   return `<tr class="click" onclick="punctDetail(${r.b.no})"><td><b>${busLabel(r.b.no)}</b></td><td>${esc(r.b.route)}</td><td>${esc(r.b.driver)}</td><td class="num">${r.n}</td>${am?'':`<td class="num ${r.avgLeave>g?'tred':''}">${r.avgLeave!=null?mins(r.avgLeave):'—'}</td>`}<td>${t12(sch)}</td><td>${r.avgA!=null?t12(hm(r.avgA)):'—'}</td>
+   <td class="num">${r.n?`<span class="chip ${r.late?(r.late/r.n>=.3?'red':'amber'):'green'}">${r.late}/${r.n}</span>`:'—'}</td><td class="num ${r.avgD>g?'tred':''}">${r.avgD!=null?mins(r.avgD):'—'}</td><td>${r.worst>=0&&r.wv>=3?`${esc(r.b.stops[r.worst])} <small class="tred">(${mins(r.wv)})</small>`:'<span class="muted">—</span>'}</td></tr>`}).join('')}
+  </tbody></table></div><p class="hint">${am?'Times come from the teacher\'s "Stop done" taps and the "Bus reached school" button.':'Leaving time comes from "Submit departure", stop times from the teacher\'s "Dropped" taps.'} Tap a bus to see stop-wise delays.</p></div>`;
+}
+function punctDetail(no){
+  const r=punctData(schoolKeys(iDays)).find(x=>x.b.no===no),tt=TT(no),am=pTab==='am',g=store.settings.grace;
+  const row=(label,sch,i)=>`<tr><td>${label}</td><td>${t12(sch)}</td><td>${r.avg[i]!=null?t12(hm(Math.round(toMin(sch)+r.avg[i]))):'—'}</td><td class="num ${r.avg[i]>g?'tred':''}">${r.avg[i]!=null?mins(r.avg[i]):'—'}</td><td class="num">${r.sd[i].n?r.sd[i].late+'/'+r.sd[i].n:'—'}</td></tr>`;
+  const school=am?`<tr><td><b>🏫 Reach school</b></td><td>${t12(tt.arrive)}</td><td>${r.avgA!=null?t12(hm(r.avgA)):'—'}</td><td class="num ${r.avgD>g?'tred':''}">${r.avgD!=null?mins(r.avgD):'—'}</td><td class="num">${r.n?r.late+'/'+r.n:'—'}</td></tr>`
+    :`<tr><td><b>🏫 Leave school</b></td><td>${t12(tt.leave)}</td><td>${r.avgLeave!=null?t12(hm(Math.round(toMin(tt.leave)+r.avgLeave))):'—'}</td><td class="num ${r.avgLeave>g?'tred':''}">${r.avgLeave!=null?mins(r.avgLeave):'—'}</td><td class="num"></td></tr>`;
+  const stops=r.order.map((i,n)=>row(`${am?i+1+'. ':''}${esc(r.b.stops[i])}${!am&&n===r.order.length-1?' <span class="chip">last stop</span>':''}`,am?tt.am[i]:tt.pm[i],i)).join('');
+  openModal(`<div class="mhead"><div><h3>${busLabel(no)} · ${esc(r.b.route)} · ${am?'Morning':'Afternoon'}</h3><p class="muted">Driver ${esc(r.b.driver)} · ${r.n} days · late ${r.late} time${r.late===1?'':'s'} (more than ${g} min)</p></div><button class="btn sm" onclick="closeModal()">Close</button></div>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>${am?'Stop':'Drop order'}</th><th>Scheduled</th><th>Avg actual</th><th class="num">Avg delay</th><th class="num">Days late</th></tr></thead><tbody>
+  ${am?stops+school:school+stops}</tbody></table></div><p class="hint">The stop where the delay suddenly jumps is usually the problem spot: traffic, a stop that takes too long, or a late start.</p>`,true);
+}
+function csvPunct(){const am=pTab==='am';downloadCSV(`bus-punctuality-${am?'morning':'afternoon'}-last-${iDays}-days.csv`,[['Bus','Route','Driver','Days',...(am?[]:['Avg leaving delay (min)']),am?'Scheduled at school':'Scheduled at last stop','Avg actual','Late days','Avg delay (min)','Delay builds up at'],
+  ...punctData(schoolKeys(iDays)).map(r=>{const tt=TT(r.b.no);return[busLabel(r.b.no),r.b.route,r.b.driver,r.n,...(am?[]:[r.avgLeave!=null?Math.round(r.avgLeave):'']),t12(am?tt.arrive:tt.pm[r.order[r.order.length-1]]),r.avgA!=null?t12(hm(r.avgA)):'',r.late,r.avgD!=null?Math.round(r.avgD):'',r.worst>=0&&r.wv>=3?r.b.stops[r.worst]:'']})])}
+/* --- 12. teacher compliance --- */
+function compData(days){
+  const today=dKey(),now=nowHM();
+  return BUSES.map(b=>{
+    const o={b,days:0,amOn:0,amLate:0,amMiss:0,lateSum:0,pmOk:0,pmLate:0,pmMiss:0,depMiss:0,sub:0,subs:new Set()};
+    days.forEach(k=>{const s=S(k),d=store.days[k],isT=k===today;o.days++;
+      const a=d.amSub[b.no];
+      if(!a){if(!(isT&&now<=s.amBy))o.amMiss++}
+      else{if(a.t<=s.amBy)o.amOn++;else{o.amLate++;o.lateSum+=toMin(a.t)-toMin(s.amBy)}if(a.sub){o.sub++;o.subs.add(a.by)}}
+      const p=d.pmSub[b.no];
+      if(!p){if(!(isT&&now<=s.pmBy))o.pmMiss++}
+      else{o.pmOk++;if(p.time>s.pmBy)o.pmLate++;if((p.missing||[]).length)o.depMiss++}
+    });
+    o.score=o.amMiss*2+o.pmMiss*2+o.amLate+o.pmLate+o.depMiss*3;
+    return o;
+  }).sort((x,y)=>y.score-x.score||x.b.no-y.b.no);
+}
+function insComp(days){
+  const rows=compData(days),s=S();
+  const c=(n,cls)=>n?`<span class="chip ${cls}">${n}</span>`:'<span class="muted">0</span>';
+  return `<div class="stats"><div class="stat green"><div class="n">${rows.filter(r=>r.days&&!r.score).length}<span class="of">/30</span></div><div class="l">Buses with a perfect record</div></div>
+   <div class="stat amber"><div class="n">${rows.reduce((a,r)=>a+r.amLate+r.pmLate,0)}</div><div class="l">Late submissions</div></div>
+   <div class="stat red"><div class="n">${rows.reduce((a,r)=>a+r.amMiss+r.pmMiss,0)}</div><div class="l">Not submitted at all</div></div>
+   <div class="stat red"><div class="n">${rows.reduce((a,r)=>a+r.depMiss,0)}</div><div class="l">Bus left with a child missing</div></div></div>
+  <div class="card"><div class="mhead"><h3>Attendance submission by bus teachers</h3><button class="btn sm" onclick="csvComp()">⬇ Excel</button></div>
+  <p class="hint">Morning due by ${t12(s.amBy)}, departure due by ${t12(s.pmBy)}. (${seasonName()} timings — change in Settings.) Buses with the most issues are shown first.</p>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>Bus</th><th>Regular teacher</th><th class="num">Days</th><th class="num">Morning on time</th><th class="num">Morning late</th><th class="num">Morning not done</th><th class="num">Departure late</th><th class="num">Departure not done</th><th class="num">Left with missing</th><th>Substitutes</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${busLabel(r.b.no)}</b></td><td>${esc(r.b.teacher)}</td><td class="num">${r.days}</td><td class="num">${c(r.amOn,'green')}</td><td class="num">${c(r.amLate,'amber')}${r.amLate?`<br><small class="muted">avg ${Math.round(r.lateSum/r.amLate)} min late</small>`:''}</td><td class="num">${c(r.amMiss,'red')}</td><td class="num">${c(r.pmLate,'amber')}</td><td class="num">${c(r.pmMiss,'red')}</td><td class="num">${c(r.depMiss,'red')}</td><td>${r.sub?`${r.sub} day${r.sub>1?'s':''}<br><small class="muted">${[...r.subs].map(esc).join(', ')}</small>`:'<span class="muted">—</span>'}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function csvComp(){downloadCSV(`teacher-compliance-last-${iDays}-days.csv`,[['Bus','Regular teacher','School days','Morning on time','Morning late','Avg minutes late','Morning not submitted','Departure submitted','Departure late','Departure not submitted','Departed with missing child','Substitute days','Substitute teachers'],...compData(schoolKeys(iDays)).map(r=>[busLabel(r.b.no),r.b.teacher,r.days,r.amOn,r.amLate,r.amLate?Math.round(r.lateSum/r.amLate):'',r.amMiss,r.pmOk,r.pmLate,r.pmMiss,r.depMiss,r.sub,[...r.subs].join(', ')])])}
+/* --- demo history --- */
+function demoHistory(){
+  store=load();
+  const lateAm={7:2,19:4},latePm={12:3,25:2},lazy=new Set([11,23]),forget=new Set([26]);
+  const freq=[];while(freq.length<8){const s=rnd(STUDENTS);if(!freq.includes(s))freq.push(s)}
+  const fr={};freq.forEach(s=>{const rel=rnd(['Father','Mother','Grandparent']);fr[s.id]={reason:rnd(EARLY_REASONS.slice(0,4)),rel,by:(rel==='Mother'?rnd(GIRLS):rnd(BOYS))+' '+s.name.split(' ').pop()}});
+  let made=0;
+  for(let back=1;back<=30;back++){
+    const dt=new Date();dt.setDate(dt.getDate()-back);if(dt.getDay()===0)continue;
+    const k=dKey(dt),d=emptyDay();d.hist=true;
+    BUSES.forEach(b=>{
+      const tt=TT(b.no,k);
+      let delay=Math.floor(Math.random()*3)-1;const st={};
+      tt.am.forEach((sc,i)=>{delay+=Math.random()<.4?1:0;if(lateAm[b.no]!=null&&i===Math.min(lateAm[b.no],b.stops.length-1))delay+=5+Math.floor(Math.random()*11);st[i]=hm(toMin(sc)+delay)});
+      d.stopT[b.no]=st;
+      const arr=toMin(tt.arrive)+delay+Math.floor(Math.random()*3);
+      const sub=Math.random()<.06,by=sub?rnd(SUBS):b.teacher;
+      d.arrive[b.no]={t:hm(arr),by};
+      if(!(forget.has(b.no)&&Math.random()<.3)){let t=arr+2+Math.floor(Math.random()*5);if(lazy.has(b.no)&&Math.random()<.6)t+=12+Math.floor(Math.random()*30);d.amSub[b.no]={t:hm(t),by,sub}}
+      if(!(forget.has(b.no)&&Math.random()<.3)){
+        let t=toMin(tt.leave)+Math.floor(Math.random()*5)-1;if(lazy.has(b.no)&&Math.random()<.4)t+=20+Math.floor(Math.random()*15);
+        d.pmSub[b.no]={time:hm(t),missing:Math.random()<.015?[rnd(BY_BUS[b.no]).id]:[],by,sub};
+        let dl=t-toMin(tt.leave);const dp={};
+        dropOrder(b.no,tt).forEach((i,n)=>{dl+=Math.random()<.4?1:0;if(latePm[b.no]!=null&&n===Math.min(latePm[b.no],b.stops.length-1))dl+=6+Math.floor(Math.random()*10);dp[i]=hm(toMin(tt.pm[i])+dl)});
+        d.dropT[b.no]=dp;
+      }
+    });
+    const n=2+Math.floor(Math.random()*6);
+    for(let i=0;i<n;i++){
+      const s=Math.random()<.4?rnd(freq):rnd(STUDENTS);if(d.early[s.id])continue;
+      const f=fr[s.id]&&Math.random()<.75?fr[s.id]:null,rel=f?f.rel:rnd(['Father','Mother','Father','Grandparent','Uncle / Aunt']);
+      const t=hm(10*60+Math.floor(Math.random()*240));
+      d.early[s.id]={time:t,reason:f?f.reason:rnd(EARLY_REASONS.slice(0,4)),by:f?f.by:(rel==='Mother'?rnd(GIRLS):rnd(BOYS))+' '+s.name.split(' ').pop(),rel,phone:s.phone,note:'',at:t,enteredBy:'Reception desk'};
+    }
+    delete ARCH[k];store.days[k]=d;made++;
+  }
+  persist();toast(`${made} past school days created`,'ok');aTab='insights';render();window.scrollTo(0,0);
+}
+
+/* ================= live sync between tabs ================= */
+function onExternal(){
+  store=load();rebuild();
+  renderTop();
+  if(!session)return;
+  if(session.role==='teacher'){checkTeacherAlerts();render()}
+  else if(session.role==='reception'){
+    if(rTab==='reg'||!rSel)render();
+    else{const r=$('#results');if(r)r.innerHTML=resultsHTML(day())}
+  }
+  else if(session.role==='parent'||aTab==='dash')render();
+}
+window.addEventListener('storage',e=>{if(e.key===KEY)onExternal()});
+let lastPhase='';setInterval(()=>{if(session&&session.role==='teacher'){const p=String(depInfo(session.bus).open);if(lastPhase&&p!==lastPhase){tTab=p==='true'?'pm':'am';render();toast(p==='true'?'Departure is open now.':'Departure was closed again by the admin.','warn')}lastPhase=p}},3000);
+setInterval(()=>{let r;try{r=localStorage.getItem(KEY)}catch(e){return}if(r!==lastRaw)onExternal()},2000);
+
+/* ================= start ================= */
+if(session&&session.role==='teacher')initSeen();
+render();
+archInit().then(()=>{if(!FIRST_VISIT)return;
+  seedDemo();$('#toasts').innerHTML='';render();window.scrollTo(0,0);
+  toast('Demo is ready. Follow the 5 steps on this page to try it.','ok');
+});
+</script>
+</body></html>
